@@ -18,7 +18,12 @@ const stats = [
 ---
 
 <section class="widget glass profile-card" aria-label="个人介绍">
+  <div class="hud-meta-bar">
+    <span class="hud-code">ID // 01</span>
+    <span class="hud-status"><span class="pulse-dot"></span>ONLINE</span>
+  </div>
   <div class="avatar profile-avatar">
+    <span class="avatar-ring" aria-hidden="true"></span>
     {avatarSrc ? <img src={avatarSrc} alt={SITE.author} /> : SITE.author.slice(0, 1)}
   </div>
   <h2 class="profile-name">{SITE.author}</h2>

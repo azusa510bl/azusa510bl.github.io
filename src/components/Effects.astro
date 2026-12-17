@@ -1,5 +1,5 @@
 ---
-// 顶部阅读进度条 + 右下角回到顶部按钮 + 滚动入场动画 + 卡片鼠标光晕
+// 顶部霓虹阅读进度条 + 右下角回到顶部按钮 + 滚动入场动画 + 卡片鼠标光晕 + 点击全息波纹
 ---
 
 <div id="progress" aria-hidden="true"></div>
@@ -9,28 +9,35 @@
 
 <script>
   const bar = document.getElementById('progress')!;
-  const top = document.getElementById('to-top')!;
+  const topBtn = document.getElementById('to-top')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const onScroll = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? scrollY / max : 0;
     bar.style.transform = `scaleX(${p})`;
-    top.classList.toggle('show', scrollY > 400);
+    topBtn.classList.toggle('show', scrollY > 360);
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
   // 滚动入场
-  const io = new IntersectionObserver(
-    (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
-    { threshold: 0.08 },
-  );
-  document.querySelectorAll('.reveal').forEach((el, i) => {
-    (el as HTMLElement).style.transitionDelay = `${Math.min(i, 6) * 60}ms`;
-    io.observe(el);
-  });
+  const reveals = document.querySelectorAll<HTMLElement>('.reveal');
+  if (reduce) {
+    reveals.forEach((el) => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
+      { threshold: 0.05 },
+    );
+    reveals.forEach((el, i) => {
+      el.style.transitionDelay = `${Math.min(i, 6) * 55}ms`;
+      io.observe(el);
+    });
+  }
 
-  // 卡片跟随鼠标的光晕
+  // 卡片跟随鼠标的全息光晕
   document.querySelectorAll<HTMLElement>('.glow').forEach((el) => {
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
@@ -38,4 +45,17 @@
       el.style.setProperty('--my', `${e.clientY - r.top}px`);
     });
   });
+
+  // 点击全息扩散波纹
+  if (!reduce) {
+    addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const ring = document.createElement('span');
+      ring.className = 'fx-ripple';
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      document.body.appendChild(ring);
+      ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    }, { passive: true });
+  }
 </script>

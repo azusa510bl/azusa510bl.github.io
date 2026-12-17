@@ -31,11 +31,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <!-- 防止深色模式闪烁：在渲染前确定主题 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&display=swap" />
+    <!-- 防止主题闪烁：默认深空暗色科幻模式，支持手动切换并记住选择 -->
     <script is:inline>
       (function () {
         const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = saved ? saved === 'dark' : true;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
     </script>

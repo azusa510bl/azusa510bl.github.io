@@ -14,11 +14,16 @@ const list = posts.slice(0, SITE.pageSize);
 <BaseLayout wide>
   <HomeGrid posts={posts}>
     <section class="hero-banner glass">
-      <h1 class="gradient-text">{SITE.title}</h1>
-      <p class="typing" data-text={SITE.description}><span class="typing-text"></span><span class="caret">|</span></p>
+      <span class="hud-scan" aria-hidden="true"></span>
+      <div class="hero-top">
+        <span class="hud-status"><span class="pulse-dot"></span>SYS.ONLINE <span class="hud-sep">//</span> {SITE.url.replace(/^https?:\/\//, '').toUpperCase()}</span>
+        <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <h1 class="gradient-text glitch" data-text={SITE.title}>{SITE.title}</h1>
+      <p class="typing" data-text={SITE.description}><span class="prompt">&gt;</span><span class="typing-text"></span><span class="caret"></span></p>
     </section>
 
-    <h2 class="section-title">最新文章</h2>
+    <h2 class="section-title"><span class="section-code">01</span><span>最新文章</span></h2>
     <section class="post-list">
       {list.map((p) => <PostCard post={p} />)}
       {list.length === 0 && <p class="muted">还没有文章，去写第一篇吧～</p>}

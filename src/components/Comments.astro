@@ -30,7 +30,7 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
       'data-input-position': 'top',
       'data-lang': c.lang,
       'data-loading': 'lazy',
-      'data-theme': document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+      'data-theme': document.documentElement.dataset.theme === 'dark' ? 'transparent_dark' : 'light',
     };
     Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
     box.appendChild(s);

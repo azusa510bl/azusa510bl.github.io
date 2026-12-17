@@ -6,6 +6,7 @@ const { title, description, pubDate, category, tags, draft, cover } = post.data;
 ---
 
 <article class="post-card glow reveal">
+  <span class="card-edge" aria-hidden="true"></span>
   {cover && <a href={url(`posts/${post.id}/`)} class="post-card-cover"><img src={cover.startsWith('/') ? url(cover) : cover} alt={title} loading="lazy" /></a>}
   <div class="post-card-body">
     <a href={url(`posts/${post.id}/`)} class="post-card-title">

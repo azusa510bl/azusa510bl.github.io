@@ -15,11 +15,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' || /^\/page\//.t
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href={url()} class="logo"><span class="logo-dot"></span>{SITE.title}</a>
+    <a href={url()} class="logo"><span class="logo-dot"></span><span>{SITE.title}</span><span class="logo-tag">HUD</span></a>
     <nav class="nav">
       {nav.map((n) => <a href={url(n.href)} class:list={{ active: isActive(n.href) }}>{n.label}</a>)}
     </nav>
     <div class="header-actions">
+      <span class="hud-clock" id="hud-clock" aria-hidden="true">--:--:--</span>
       <a href={url('search/')} class="icon-btn" aria-label="搜索" title="搜索">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       </a>
@@ -40,6 +41,20 @@ const isActive = (href: string) => (href === '/' ? path === '/' || /^\/page\//.t
     localStorage.setItem('theme', next);
     // 同步 Giscus 评论区主题
     const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: next } } }, 'https://giscus.app');
+    frame?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: next === 'dark' ? 'transparent_dark' : 'light' } } },
+      'https://giscus.app',
+    );
   });
+
+  // 顶栏实时终端时钟
+  const clockEl = document.getElementById('hud-clock');
+  if (clockEl) {
+    const updateClock = () => {
+      const d = new Date();
+      clockEl.textContent = d.toTimeString().slice(0, 8);
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+  }
 </script>

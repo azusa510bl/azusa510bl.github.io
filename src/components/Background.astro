@@ -1,57 +1,137 @@
 ---
-// 全站动态背景：极光渐变光斑 + 点阵网格 + 颗粒噪点 + 星空粒子（深色模式）
+// 全站深空科幻背景：星云光晕 + 旋转轨道星环 + 3D 透视赛博网格 + 星空/流星/鼠标连线画布 + 细微扫描线
 ---
 
 <div class="bg-fx" aria-hidden="true">
   <div class="blob b1"></div>
   <div class="blob b2"></div>
   <div class="blob b3"></div>
-  <div class="grid"></div>
+
+  <svg class="orbital" viewBox="0 0 1200 1200" fill="none">
+    <g class="orbit-cw">
+      <circle cx="600" cy="600" r="520" stroke="var(--accent)" stroke-width="1" stroke-dasharray="6 14 28 14" opacity="0.45"></circle>
+      <circle cx="600" cy="80" r="4" fill="var(--accent)" opacity="0.9"></circle>
+      <circle cx="1120" cy="600" r="2.5" fill="var(--accent-2)" opacity="0.85"></circle>
+    </g>
+    <g class="orbit-ccw">
+      <circle cx="600" cy="600" r="390" stroke="var(--accent-2)" stroke-width="1" stroke-dasharray="2 10 80 18" opacity="0.42"></circle>
+      <circle cx="600" cy="210" r="3" fill="var(--accent)" opacity="0.8"></circle>
+    </g>
+    <g class="orbit-slow">
+      <circle cx="600" cy="600" r="250" stroke="var(--accent)" stroke-width="0.8" stroke-dasharray="140 24 12 24" opacity="0.3"></circle>
+    </g>
+  </svg>
+
+  <div class="grid-plane-wrap">
+    <div class="grid-plane"></div>
+    <div class="horizon-glow"></div>
+  </div>
+
+  <div class="grid-dots"></div>
   <canvas id="stars"></canvas>
-  <div class="noise"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
 </div>
 
 <style>
-  .bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .blob {
-    position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
-    filter: blur(80px); opacity: var(--blob-opacity); will-change: transform;
+  .bg-fx {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, var(--bg-glow), transparent 70%), var(--bg);
   }
-  .b1 { background: var(--blob-1); top: -18vmax; left: -12vmax; animation: float1 26s ease-in-out infinite alternate; }
-  .b2 { background: var(--blob-2); top: 10vmax; right: -16vmax; animation: float2 32s ease-in-out infinite alternate; }
-  .b3 { background: var(--blob-3); bottom: -22vmax; left: 20vmax; animation: float3 28s ease-in-out infinite alternate; }
-  @keyframes float1 { to { transform: translate(18vmax, 12vmax) scale(1.15); } }
-  @keyframes float2 { to { transform: translate(-16vmax, 14vmax) scale(0.9); } }
-  @keyframes float3 { to { transform: translate(-10vmax, -16vmax) scale(1.2); } }
+  .blob {
+    position: absolute; width: 48vmax; height: 48vmax; border-radius: 50%;
+    filter: blur(95px); opacity: var(--blob-opacity); will-change: transform;
+  }
+  .b1 { background: var(--blob-1); top: -22vmax; left: -14vmax; animation: float1 24s ease-in-out infinite alternate; }
+  .b2 { background: var(--blob-2); top: 8vmax; right: -18vmax; animation: float2 30s ease-in-out infinite alternate; }
+  .b3 { background: var(--blob-3); bottom: -26vmax; left: 26vmax; animation: float3 27s ease-in-out infinite alternate; }
+  @keyframes float1 { to { transform: translate(16vmax, 10vmax) scale(1.16); } }
+  @keyframes float2 { to { transform: translate(-15vmax, 12vmax) scale(0.92); } }
+  @keyframes float3 { to { transform: translate(-10vmax, -14vmax) scale(1.18); } }
 
-  .grid {
+  /* 远景轨道星环 */
+  .orbital {
+    position: absolute; left: 50%; top: 38%; width: min(1220px, 125vmax); height: min(1220px, 125vmax);
+    transform: translate(-50%, -50%); opacity: var(--orbit-opacity);
+  }
+  .orbit-cw, .orbit-ccw, .orbit-slow { transform-origin: 600px 600px; }
+  .orbit-cw { animation: orbit 110s linear infinite; }
+  .orbit-ccw { animation: orbit 150s linear infinite reverse; }
+  .orbit-slow { animation: orbit 200s linear infinite; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+
+  /* 底部 3D 透视赛博网格 */
+  .grid-plane-wrap {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 46vh;
+    perspective: 460px; overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 38%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 38%, #000 100%);
+  }
+  .grid-plane {
+    position: absolute; left: -60%; right: -60%; bottom: 0; height: 240%;
+    transform: rotateX(68deg);
+    transform-origin: 50% 100%;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: grid-scroll 7s linear infinite;
+    will-change: background-position;
+  }
+  @keyframes grid-scroll {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 0, 0 60px; }
+  }
+  .horizon-glow {
+    position: absolute; left: 10%; right: 10%; top: 18%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+    filter: blur(8px); opacity: var(--horizon-opacity);
+  }
+
+  /* 顶部点阵 */
+  .grid-dots {
     position: absolute; inset: 0;
     background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at 50% 10%, #000 20%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 10%, #000 20%, transparent 72%);
   }
-  .noise {
-    position: absolute; inset: -50%; opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  #stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* 极细扫描线 + 四角暗角 */
+  .scanlines {
+    position: absolute; inset: 0; opacity: var(--scan-opacity);
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.35) 3px,
+      rgba(0, 0, 0, 0.35) 4px
+    );
   }
-  #stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
-  :global([data-theme='dark']) #stars { opacity: 1; }
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, var(--vignette) 100%);
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    .blob { animation: none; }
+    .blob, .orbit-cw, .orbit-ccw, .orbit-slow, .grid-plane { animation: none; }
   }
 </style>
 
 <script>
-  // 深色模式下的星空粒子：缓慢漂移 + 闪烁 + 鼠标附近连线
   const canvas = document.getElementById('stars') as HTMLCanvasElement | null;
   const ctx = canvas?.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (canvas && ctx) {
-    type Star = { x: number; y: number; r: number; vx: number; vy: number; t: number };
+    type Star = { x: number; y: number; r: number; vx: number; vy: number; t: number; speed: number; hue: string };
+    type Meteor = { x: number; y: number; vx: number; vy: number; len: number; life: number; max: number };
+    const DARK_HUES = ['220,245,255', '103,232,249', '165,180,252', '216,180,254'];
     let stars: Star[] = [];
+    let meteors: Meteor[] = [];
     let w = 0, h = 0, dpr = 1;
+    let nextMeteor = 80;
     const mouse = { x: -9999, y: -9999 };
 
     const resize = () => {
@@ -59,33 +139,95 @@
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.min(140, Math.floor((w * h) / 12000));
+      const n = Math.min(150, Math.max(45, Math.floor((w * h) / 11000)));
       stars = Array.from({ length: n }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 1.3 + 0.3,
-        vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12,
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.45 + 0.35,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: (Math.random() - 0.5) * 0.14 - 0.03,
         t: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025,
+        hue: DARK_HUES[Math.floor(Math.random() * DARK_HUES.length)],
       }));
     };
+
+    const spawnMeteor = () => {
+      meteors.push({
+        x: Math.random() * w * 0.85 + w * 0.1,
+        y: Math.random() * h * 0.3,
+        vx: -(7 + Math.random() * 4.5),
+        vy: 3.6 + Math.random() * 2.4,
+        len: 90 + Math.random() * 75,
+        life: 0,
+        max: 42 + Math.random() * 24,
+      });
+    };
+
     const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      if (document.documentElement.dataset.theme === 'dark') {
+      if (!document.hidden) {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        ctx.clearRect(0, 0, w, h);
+
         for (const s of stars) {
-          s.x = (s.x + s.vx + w) % w; s.y = (s.y + s.vy + h) % h; s.t += 0.02;
-          const a = 0.35 + Math.sin(s.t) * 0.3;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(200,220,255,${a})`; ctx.fill();
-          const dx = s.x - mouse.x, dy = s.y - mouse.y, d = Math.hypot(dx, dy);
-          if (d < 140) {
-            ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(120,170,255,${(1 - d / 140) * 0.35})`; ctx.lineWidth = 0.6; ctx.stroke();
+          s.x = (s.x + s.vx + w) % w;
+          s.y = (s.y + s.vy + h) % h;
+          s.t += s.speed;
+          const a = dark ? 0.35 + Math.sin(s.t) * 0.42 : 0.18 + Math.sin(s.t) * 0.14;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = dark ? `rgba(${s.hue},${a})` : `rgba(2,132,199,${a})`;
+          ctx.fill();
+
+          const dx = s.x - mouse.x;
+          const dy = s.y - mouse.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 155) {
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = dark
+              ? `rgba(34,211,238,${(1 - d / 155) * 0.45})`
+              : `rgba(2,132,199,${(1 - d / 155) * 0.25})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
           }
+        }
+
+        if (dark && !reduce) {
+          if (--nextMeteor <= 0) {
+            spawnMeteor();
+            nextMeteor = 160 + Math.random() * 220;
+          }
+          meteors = meteors.filter((m) => {
+            m.x += m.vx; m.y += m.vy; m.life += 1;
+            const p = m.life / m.max;
+            const alpha = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8);
+            const norm = Math.hypot(m.vx, m.vy);
+            const tx = m.x - (m.vx / norm) * m.len;
+            const ty = m.y - (m.vy / norm) * m.len;
+            const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+            g.addColorStop(0, `rgba(224,247,255,${alpha * 0.95})`);
+            g.addColorStop(0.35, `rgba(34,211,238,${alpha * 0.55})`);
+            g.addColorStop(1, 'rgba(168,85,247,0)');
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx, ty);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            return m.life < m.max && m.x > -200 && m.y < h + 200;
+          });
         }
       }
       if (!reduce) requestAnimationFrame(draw);
     };
+
     window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-    resize(); draw();
+    window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    window.addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
+    resize();
+    if (!reduce) spawnMeteor();
+    draw();
   }
 </script>
