@@ -652,42 +652,190 @@ html, body {
 #nc-root [class*="-DropdownList"] li,
 #nc-root [class*="-DropdownList"] button,
 #nc-root [class*="-DropdownList"] a,
+#nc-root [class*="-DropdownList"] span,
 #nc-root [class*="-StyledDropdownList"] li,
 #nc-root [class*="-StyledDropdownList"] button,
 #nc-root [class*="-StyledDropdownList"] a,
-#nc-root [class*="-DropdownItem"] {
+#nc-root [class*="-StyledDropdownList"] span,
+#nc-root [class*="-DropdownItem"],
+#nc-root [class*="-DropdownItem"] span {
   color: var(--text) !important;
   background: transparent !important;
   border-color: var(--border) !important;
 }
 #nc-root [class*="-DropdownList"] button:hover,
+#nc-root [class*="-DropdownList"] button:hover span,
 #nc-root [class*="-DropdownList"] a:hover,
-#nc-root [class*="-DropdownItem"]:hover {
+#nc-root [class*="-DropdownList"] a:hover span,
+#nc-root [class*="-DropdownItem"]:hover,
+#nc-root [class*="-DropdownItem"]:hover span {
   background: var(--accent-soft) !important;
   color: var(--accent) !important;
 }
-.ReactModal__Overlay {
+#nc-root [class*="-DropdownList"] button:hover span,
+#nc-root [class*="-DropdownList"] a:hover span,
+#nc-root [class*="-DropdownItem"]:hover span {
+  background: transparent !important;
+}
+.ReactModalPortal {
+  position: relative;
+  z-index: 100;
+  font-family: var(--font);
+}
+.ReactModal__Overlay,
+.ReactModalPortal [class*="-ModalOverlay"],
+.ReactModalPortal > div > div[class*="Overlay"] {
   background: rgba(2, 5, 14, 0.72) !important;
-  backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
 }
-.ReactModal__Content {
+.ReactModal__Content,
+.ReactModalPortal [class*="-StyledModal"],
+.ReactModalPortal [class*="-ModalContent"] {
   background: var(--sheen), var(--surface-strong) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.85), inset 0 1.5px 0 rgba(224, 247, 255, 0.24) !important;
+  backdrop-filter: blur(26px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(210%) !important;
+  color: var(--text) !important;
 }
-.ReactModal__Content input,
-.ReactModal__Content [class*="-LibraryTop"] {
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"] {
+  background: var(--surface-strong) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+  transition: all 0.2s !important;
+}
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"] svg,
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"] path {
+  color: var(--text) !important;
+  fill: currentColor !important;
+}
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"]:hover {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 16px -2px var(--accent) !important;
+}
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"]:hover svg,
+.ReactModalPortal [class*="-StyledModal"] [class*="-CloseButton-"]:hover path {
+  color: var(--on-accent) !important;
+}
+.ReactModalPortal [class*="-LibraryTop"],
+.ReactModalPortal [class*="-LibraryTop"] > div {
   background: transparent !important;
   color: var(--text) !important;
-}
-.ReactModal__Content [class*="-Card-"] {
-  background: var(--surface-inner) !important;
   border-color: var(--border) !important;
-  color: var(--text) !important;
-  border-radius: 10px !important;
 }
-.ReactModal__Content h1,
-.ReactModal__Content h2,
-.ReactModal__Content p,
-.ReactModal__Content label { color: var(--text) !important; }
+.ReactModalPortal [class*="-LibraryTitle"],
+.ReactModalPortal h1,
+.ReactModalPortal h2,
+.ReactModalPortal h3,
+.ReactModalPortal p {
+  color: var(--text) !important;
+}
+.ReactModalPortal [class*="-EmptyMessage"],
+.ReactModalPortal [class*="-CardText"] {
+  color: var(--text-soft) !important;
+}
+.ReactModalPortal [class*="-SearchInput"],
+.ReactModalPortal input[type="text"],
+.ReactModalPortal input[type="search"],
+.ReactModalPortal input[type="url"] {
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+.ReactModalPortal [class*="-SearchInput"]:focus,
+.ReactModalPortal input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+  outline: none !important;
+}
+.ReactModalPortal [class*="-SearchInput"]::placeholder,
+.ReactModalPortal input::placeholder {
+  color: var(--text-soft) !important;
+}
+.ReactModalPortal [class*="-ActionButton-"] {
+  background: var(--surface-inner) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  transition: all 0.2s !important;
+}
+.ReactModalPortal [class*="-ActionButton-"]:not(:disabled):hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+.ReactModalPortal [class*="-UploadButton"],
+.ReactModalPortal label[class*="-button-"] {
+  background: var(--gradient) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--accent) 80%, transparent) !important;
+  transition: filter 0.2s !important;
+}
+.ReactModalPortal [class*="-UploadButton"] *,
+.ReactModalPortal label[class*="-button-"] * {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+.ReactModalPortal [class*="-UploadButton"]:hover,
+.ReactModalPortal label[class*="-button-"]:hover {
+  filter: brightness(1.08) !important;
+}
+.ReactModalPortal [class*="-InsertButton-"] {
+  background: var(--gradient) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--accent) 70%, transparent) !important;
+}
+.ReactModalPortal [class*="-DeleteButton-"] {
+  background: color-mix(in srgb, var(--accent-3) 14%, transparent) !important;
+  color: var(--accent-3) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-3) 40%, transparent) !important;
+  border-radius: 999px !important;
+}
+.ReactModalPortal [class*="-DeleteButton-"]:not(:disabled):hover {
+  background: var(--accent-3) !important;
+  color: #fff !important;
+}
+.ReactModalPortal button:disabled,
+.ReactModalPortal [class*="-disabled-"] {
+  background: var(--surface-inner) !important;
+  color: var(--text-soft) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  opacity: 0.62 !important;
+  cursor: not-allowed !important;
+}
+.ReactModalPortal [class*="-Card-"] {
+  background: var(--surface-inner) !important;
+  border: 1.5px solid var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+.ReactModalPortal [class*="-Card-"]:hover,
+.ReactModalPortal [class*="-Card-"][aria-checked="true"],
+.ReactModalPortal [class*="-Card-"][tabindex="0"]:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 18px -6px var(--accent) !important;
+}
+.ReactModalPortal [class*="-CardImageWrapper"] {
+  background: var(--input-bg) !important;
+}
 .rdtPicker {
   background: var(--surface-strong) !important;
   color: var(--text) !important;
