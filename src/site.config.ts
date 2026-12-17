@@ -3,7 +3,7 @@ export const SITE = {
   title: '我的博客',
   description: '记录技术、生活与思考',
   author: '博主',
-  url: 'https://azusa510-gt.github.io', // 站点域名（影响 RSS / sitemap）
+  url: 'https://azusa510bl.github.io', // 站点域名（影响 RSS / sitemap）
   lang: 'zh-CN',
   pageSize: 8, // 首页每页文章数
   social: {

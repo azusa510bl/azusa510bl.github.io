@@ -4,7 +4,7 @@
 # 生产环境：使用 GitHub 登录鉴权，文章会以 commit 形式写入仓库，触发重新部署
 backend:
   name: github
-  repo: azusa510-gt/my-blog
+  repo: azusa510bl/azusa510bl.github.io
   branch: main
   # 若部署在 Netlify，可改用 `name: git-gateway`（配合 Netlify Identity）
   # 若部署在 Vercel/Cloudflare，需要一个 OAuth 代理，见 README
