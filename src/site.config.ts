@@ -23,10 +23,10 @@ export const SITE = {
 // 评论系统：Giscus（基于 GitHub Discussions，免费、无需服务器）
 // 到 https://giscus.app 生成配置后填入；repo 留空则不显示评论区
 export const GISCUS = {
-  repo: '', // 例如 'azusa510bl/azusa510bl.github.io'
-  repoId: '',
+  repo: 'azusa510bl/azusa510bl.github.io',
+  repoId: 'R_kgDOWXSxgQ',
   category: 'Announcements',
-  categoryId: '',
+  categoryId: 'DIC_kwDOWXSxgc4DNtq-',
   mapping: 'pathname',
   lang: 'zh-CN',
 };
