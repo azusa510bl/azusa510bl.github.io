@@ -16,7 +16,11 @@ const list = posts.slice(0, SITE.pageSize);
     <section class="hero-banner glass">
       <span class="hud-scan" aria-hidden="true"></span>
       <div class="hero-top">
-        <span class="hud-status"><span class="pulse-dot"></span>SYS.ONLINE <span class="hud-sep">//</span> {SITE.url.replace(/^https?:\/\//, '').toUpperCase()}</span>
+        <span class="hud-status">
+          <span class="pulse-dot"></span>
+          {SITE.statusLabel && <>{SITE.statusLabel} <span class="hud-sep">//</span> </>}
+          {SITE.url.replace(/^https?:\/\//, '').toUpperCase()}
+        </span>
         <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
       <h1 class="gradient-text glitch" data-text={SITE.title}>{SITE.title}</h1>

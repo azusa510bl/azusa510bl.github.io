@@ -41,3 +41,46 @@ collections:
       - { label: 封面图, name: cover, widget: image, required: false }
       - { label: 草稿, name: draft, widget: boolean, default: false }
       - { label: 正文, name: body, widget: markdown }
+
+  - name: settings
+    label: 站点设置
+    delete: false
+    files:
+      - name: site
+        label: 基本信息与个人介绍
+        file: src/data/site.json
+        editor:
+          preview: false
+        fields:
+          - { label: 博客名称, name: title, widget: string, default: 我的博客 }
+          - { label: 顶栏徽标, name: logoTag, widget: string, required: false, hint: 例如 HUD，留空隐藏 }
+          - { label: 副标题 / 标语, name: description, widget: string, required: false, hint: 显示在首页横幅与网页描述中 }
+          - { label: 首页状态标签, name: statusLabel, widget: string, required: false, hint: 例如 SYS.ONLINE，留空隐藏 }
+          - { label: 博主昵称, name: author, widget: string, default: 博主 }
+          - label: 个人介绍（左侧卡片）
+            name: profile
+            widget: object
+            fields:
+              - { label: 头像图片, name: avatar, widget: image, required: false, hint: 可直接上传；留空显示昵称首字 }
+              - { label: 卡片编号, name: code, widget: string, required: false, hint: 例如 ID // 01，留空隐藏 }
+              - { label: 状态文字, name: status, widget: string, required: false, hint: 例如 ONLINE，留空隐藏 }
+              - { label: 身份头衔, name: role, widget: string, required: false, hint: 例如 个人博主，留空隐藏 }
+              - { label: 个人简介, name: bio, widget: text, required: false }
+              - { label: 所在地, name: location, widget: string, required: false, hint: 例如 上海，留空隐藏 }
+              - { label: 个人标签, name: tags, widget: list, required: false, default: [], hint: 多个标签用英文逗号分隔 }
+          - label: 社交链接
+            name: social
+            widget: object
+            fields:
+              - { label: GitHub 主页, name: github, widget: string, required: false, hint: 以 https:// 开头，留空隐藏 }
+              - { label: 联系邮箱, name: email, widget: string, required: false, hint: 直接填邮箱地址，留空隐藏 }
+          - { label: 首页每页文章数, name: pageSize, widget: number, value_type: int, min: 1, max: 50, default: 8 }
+          - { label: 站点域名, name: url, widget: string, default: https://azusa510bl.github.io, hint: 用于 RSS 与 sitemap，一般无需修改 }
+          - { label: 语言, name: lang, widget: hidden, default: zh-CN }
+
+      - name: about
+        label: 关于页
+        file: src/data/about.md
+        fields:
+          - { label: 页面标题, name: title, widget: string, default: 关于 }
+          - { label: 正文, name: body, widget: markdown }

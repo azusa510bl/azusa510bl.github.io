@@ -1,0 +1,27 @@
+{
+  "title": "我的博客",
+  "logoTag": "HUD",
+  "description": "记录技术、生活与思考",
+  "statusLabel": "SYS.ONLINE",
+  "author": "博主",
+  "url": "https://azusa510bl.github.io",
+  "lang": "zh-CN",
+  "pageSize": 8,
+  "profile": {
+    "avatar": "",
+    "code": "ID // 01",
+    "status": "ONLINE",
+    "role": "个人博主",
+    "bio": "记录技术学习、项目实践与生活随想。欢迎常来逛逛。",
+    "location": "",
+    "tags": [
+      "技术",
+      "笔记",
+      "生活"
+    ]
+  },
+  "social": {
+    "github": "https://github.com/azusa510-gt",
+    "email": "you@example.com"
+  }
+}

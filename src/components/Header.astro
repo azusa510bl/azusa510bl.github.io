@@ -15,7 +15,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' || /^\/page\//.t
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href={url()} class="logo"><span class="logo-dot"></span><span>{SITE.title}</span><span class="logo-tag">HUD</span></a>
+    <a href={url()} class="logo"><span class="logo-dot"></span><span>{SITE.title}</span>{SITE.logoTag && <span class="logo-tag">{SITE.logoTag}</span>}</a>
     <nav class="nav">
       {nav.map((n) => <a href={url(n.href)} class:list={{ active: isActive(n.href) }}>{n.label}</a>)}
     </nav>

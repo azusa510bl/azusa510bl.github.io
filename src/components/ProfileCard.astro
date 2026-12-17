@@ -8,7 +8,7 @@ interface Props {
   tagCount: number;
 }
 const { postCount, categoryCount, tagCount } = Astro.props;
-const { avatar, role, bio, location, tags } = SITE.profile;
+const { avatar, code, status, role, bio, location, tags } = SITE.profile;
 const avatarSrc = avatar ? (avatar.startsWith('/') ? url(avatar) : avatar) : '';
 const stats = [
   { n: postCount, label: '文章', href: url('archive/') },
@@ -18,10 +18,12 @@ const stats = [
 ---
 
 <section class="widget glass profile-card" aria-label="个人介绍">
-  <div class="hud-meta-bar">
-    <span class="hud-code">ID // 01</span>
-    <span class="hud-status"><span class="pulse-dot"></span>ONLINE</span>
-  </div>
+  {(code || status) && (
+    <div class="hud-meta-bar">
+      <span class="hud-code">{code}</span>
+      {status && <span class="hud-status"><span class="pulse-dot"></span>{status}</span>}
+    </div>
+  )}
   <div class="avatar profile-avatar">
     <span class="avatar-ring" aria-hidden="true"></span>
     {avatarSrc ? <img src={avatarSrc} alt={SITE.author} /> : SITE.author.slice(0, 1)}
