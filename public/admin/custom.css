@@ -1,0 +1,723 @@
+/* Decap CMS 3.x 深空科幻 · 液态玻璃主题（与主站配色与风格统一，自动跟随 localStorage.theme） */
+
+:root {
+  --bg: #dce9f8;
+  --bg-glow: rgba(2, 132, 199, 0.22);
+  --text: #0b132b;
+  --text-soft: #43597a;
+  --accent: #0284c7;
+  --accent-2: #7c3aed;
+  --accent-3: #e11d48;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --on-accent: #ffffff;
+  --border: rgba(2, 132, 199, 0.22);
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-strong: rgba(248, 252, 255, 0.78);
+  --surface-inner: rgba(240, 247, 255, 0.66);
+  --input-bg: rgba(255, 255, 255, 0.8);
+  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.18) 34%, transparent 60%, rgba(125, 211, 252, 0.18) 100%);
+  --rim: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.7) 28%, rgba(2, 132, 199, 0.18) 56%, rgba(124, 58, 237, 0.36) 100%);
+  --shadow: 0 12px 34px -14px rgba(11, 19, 43, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(124, 58, 237, 0.12);
+  --gradient: linear-gradient(110deg, #0284c7 0%, #4f46e5 52%, #9333ea 100%);
+  --blob-1: #38bdf8;
+  --blob-2: #a78bfa;
+  --blob-3: #67e8f9;
+  --blob-opacity: 0.45;
+  --grid-line: rgba(2, 132, 199, 0.2);
+  --grid-dot: rgba(2, 132, 199, 0.18);
+  --orbit-opacity: 0.24;
+  --vignette: rgba(11, 19, 43, 0.06);
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --mono: 'JetBrains Mono', Consolas, Menlo, monospace;
+  --display: 'Orbitron', 'JetBrains Mono', sans-serif;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #040712;
+  --bg-glow: rgba(34, 211, 238, 0.18);
+  --text: #eaf4ff;
+  --text-soft: #90a8cc;
+  --accent: #22d3ee;
+  --accent-2: #a855f7;
+  --accent-3: #f43f5e;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --on-accent: #040712;
+  --border: rgba(125, 211, 252, 0.2);
+  --surface: rgba(10, 18, 40, 0.56);
+  --surface-strong: rgba(9, 17, 38, 0.78);
+  --surface-inner: rgba(14, 25, 52, 0.62);
+  --input-bg: rgba(5, 11, 24, 0.72);
+  --sheen: linear-gradient(135deg, rgba(224, 247, 255, 0.14) 0%, rgba(125, 211, 252, 0.03) 30%, transparent 58%, rgba(168, 85, 247, 0.1) 100%);
+  --rim: linear-gradient(135deg, rgba(224, 247, 255, 0.52) 0%, rgba(34, 211, 238, 0.38) 26%, rgba(56, 189, 248, 0.08) 54%, rgba(168, 85, 247, 0.4) 84%, rgba(236, 72, 153, 0.32) 100%);
+  --shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.78), inset 0 1.5px 0 rgba(224, 247, 255, 0.24), inset 0 -1px 0 rgba(168, 85, 247, 0.22);
+  --gradient: linear-gradient(110deg, #22d3ee 0%, #3b82f6 45%, #a855f7 80%, #ec4899 100%);
+  --blob-1: #06b6d4;
+  --blob-2: #9333ea;
+  --blob-3: #2563eb;
+  --blob-opacity: 0.32;
+  --grid-line: rgba(34, 211, 238, 0.26);
+  --grid-dot: rgba(34, 211, 238, 0.2);
+  --orbit-opacity: 0.26;
+  --vignette: rgba(2, 4, 12, 0.68);
+  color-scheme: dark;
+}
+
+html, body {
+  margin: 0 !important;
+  min-height: 100vh !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: var(--font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 全局滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 32%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* 背景层 */
+.adm-bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, var(--bg-glow), transparent 70%), var(--bg);
+}
+.adm-blob {
+  position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+  filter: blur(95px); opacity: var(--blob-opacity);
+}
+.adm-blob.b1 { background: var(--blob-1); top: -22vmax; left: -14vmax; animation: adm-f1 26s ease-in-out infinite alternate; }
+.adm-blob.b2 { background: var(--blob-2); top: 10vmax; right: -18vmax; animation: adm-f2 32s ease-in-out infinite alternate; }
+.adm-blob.b3 { background: var(--blob-3); bottom: -26vmax; left: 26vmax; animation: adm-f3 28s ease-in-out infinite alternate; }
+@keyframes adm-f1 { to { transform: translate(14vmax, 10vmax) scale(1.12); } }
+@keyframes adm-f2 { to { transform: translate(-14vmax, 10vmax) scale(0.92); } }
+@keyframes adm-f3 { to { transform: translate(-8vmax, -12vmax) scale(1.14); } }
+
+.adm-orbit {
+  position: absolute; left: 50%; top: 44%; width: min(1160px, 120vmax); height: min(1160px, 120vmax);
+  transform: translate(-50%, -50%); opacity: var(--orbit-opacity);
+  animation: adm-spin 140s linear infinite;
+}
+@keyframes adm-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.adm-grid-wrap {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42vh; perspective: 460px; overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 40%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 40%, #000 100%);
+}
+.adm-grid {
+  position: absolute; left: -60%; right: -60%; bottom: 0; height: 240%;
+  transform: rotateX(68deg); transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.adm-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 15%, #000 20%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 15%, #000 20%, transparent 72%);
+}
+.adm-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 56%, var(--vignette) 100%);
+}
+
+#nc-root { position: relative; z-index: 1; min-height: 100vh; }
+#nc-root * { font-family: var(--font); }
+#nc-root code, #nc-root pre, #nc-root [class*="-StyledCode"] { font-family: var(--mono) !important; }
+
+/* 通用液态玻璃面板 */
+#nc-root [class*="-SidebarContainer-"],
+#nc-root [class*="-CollectionTopContainer-"],
+#nc-root [class*="-ListCard-"],
+#nc-root [class*="-GridCard-"],
+#nc-root [class*="-StyledSplitPane-"],
+#nc-root [class*="-NoPreviewContainer-"],
+#nc-root [class*="-ControlPaneContainer"],
+#nc-root [class*="-DropdownList"],
+#nc-root [class*="-StyledDropdownList"],
+.ReactModal__Content {
+  background: var(--sheen), var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow) !important;
+  backdrop-filter: blur(22px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(210%) !important;
+  color: var(--text) !important;
+}
+
+/* ================= 登录页 ================= */
+#nc-root [class*="-StyledAuthenticationPage"] {
+  background: transparent !important;
+  position: relative !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.4rem !important;
+}
+#nc-root [class*="-StyledAuthenticationPage"]::before {
+  content: 'SYS.AUTH // ADMIN CONSOLE';
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--sheen), var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  margin-bottom: 1.4rem;
+}
+#nc-root [class*="-DecapLogoIcon"] {
+  margin-top: 0 !important;
+  padding: 1.4rem 2.2rem !important;
+  border-radius: 20px !important;
+  background: var(--sheen), var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+  backdrop-filter: blur(22px) saturate(210%) !important;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 24%, transparent));
+}
+[data-theme='dark'] #nc-root [class*="-DecapLogoIcon"] svg path:not(.no-fill) {
+  fill: #eaf4ff !important;
+}
+#nc-root [class*="-DecapLogoIcon"] svg path.no-fill {
+  fill: var(--accent) !important;
+  filter: drop-shadow(0 0 10px var(--accent));
+}
+#nc-root [class*="-LoginButton-"] {
+  margin-top: 1.2rem !important;
+  padding: 0 2rem !important;
+  height: 44px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: var(--gradient) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  font-size: 0.94rem !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.2s, filter 0.2s, box-shadow 0.2s !important;
+}
+#nc-root [class*="-LoginButton-"]:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--accent) 90%, transparent) !important;
+}
+#nc-root [class*="-GoBackButtonStyle"] {
+  margin-top: 0.9rem !important;
+  color: var(--text-soft) !important;
+  padding: 0.4rem 1rem !important;
+  border-radius: 999px !important;
+  transition: color 0.2s, background 0.2s !important;
+}
+#nc-root [class*="-GoBackButtonStyle"]:hover {
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+/* ================= 顶部导航栏 ================= */
+#nc-root header[class*="-AppHeader-"] {
+  background: var(--sheen), var(--surface-strong) !important;
+  backdrop-filter: blur(26px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(220%) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+#nc-root header[class*="-AppHeader-"]::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+  opacity: 0.75; pointer-events: none;
+}
+#nc-root [class*="-AppHeaderButton-"],
+#nc-root [class*="-AppHeaderLink-"] {
+  color: var(--text-soft) !important;
+  transition: color 0.2s !important;
+}
+#nc-root [class*="-AppHeaderButton-"]:hover,
+#nc-root [class*="-AppHeaderButton-"].header-link-active,
+#nc-root [class*="-AppHeaderButton-"][aria-current="page"],
+#nc-root [class*="-AppHeaderNavLink-"].header-link-active,
+#nc-root [class*="-AppHeaderNavLink-"][aria-current="page"],
+#nc-root [class*="-AppHeaderLink-"]:hover {
+  color: var(--accent) !important;
+}
+#nc-root [class*="-AppHeaderQuickNewButton-"] {
+  background: var(--gradient) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--accent) 70%, transparent) !important;
+}
+#nc-root [class*="-AppHeaderQuickNewButton-"]:hover { filter: brightness(1.08) !important; }
+#nc-root [class*="-AvatarDropdownButton"] {
+  color: var(--text) !important;
+  background: transparent !important;
+}
+#nc-root [class*="-AvatarPlaceholderIcon-"] {
+  color: var(--accent) !important;
+  background: var(--surface-inner) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* ================= 主容器 & 侧栏 & 列表 ================= */
+#nc-root [class*="-AppMainContainer"],
+#nc-root [class*="-CollectionContainer"],
+#nc-root [class*="-EditorContainer"],
+#nc-root [class*="-Editor"] {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+
+#nc-root [class*="-SidebarContainer-"] {
+  padding: 1rem 0.75rem !important;
+}
+@media (min-width: 1080px) {
+  #nc-root [class*="-AppHeaderContent"] { max-width: 1180px !important; margin: 0 auto !important; padding: 0 20px !important; }
+  #nc-root [class*="-CollectionContainer"] {
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-start !important;
+    max-width: 1180px !important; margin: 28px auto !important; padding: 0 20px !important; position: relative !important;
+  }
+  #nc-root [class*="-SidebarContainer-"] {
+    position: sticky !important; top: 84px !important; left: auto !important; margin: 0 !important;
+    width: 250px !important; flex: 0 0 250px !important; align-self: flex-start !important;
+  }
+  #nc-root [class*="-CollectionMain"] { padding-left: 28px !important; margin: 0 !important; width: auto !important; flex: 1 1 0% !important; min-width: 0 !important; }
+  #nc-root [class*="-CollectionTopContainer-"] { margin-top: 0 !important; }
+  #nc-root [class*="-CollectionTopContainer-"],
+  #nc-root [class*="-CollectionControlsContainer"],
+  #nc-root [class*="-CardsGrid"],
+  #nc-root [class*="-ListCard-"] { max-width: 100% !important; width: 100% !important; }
+  #nc-root [class*="-CardsGrid"] > * { max-width: 100% !important; }
+}
+#nc-root [class*="-SidebarHeading-"],
+#nc-root [class*="-CollectionTopHeading-"] {
+  color: var(--text) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+}
+#nc-root [class*="-SearchInput"] {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+#nc-root [class*="-SearchInput"]:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+#nc-root [class*="-SearchInput"]::placeholder { color: var(--text-soft) !important; }
+#nc-root [class*="-SearchContainer"] svg { color: var(--accent) !important; }
+
+#nc-root [class*="-SidebarNavLink-"] {
+  color: var(--text-soft) !important;
+  border-left: none !important;
+  border-radius: 10px !important;
+  margin: 0.2rem 0 !important;
+  padding: 0.55rem 0.85rem !important;
+  transition: all 0.2s !important;
+}
+#nc-root [class*="-SidebarNavLink-"]:hover {
+  background: var(--surface-inner) !important;
+  color: var(--text) !important;
+}
+#nc-root [class*="-SidebarNavLink-"].sidebar-active,
+#nc-root [class*="-SidebarNavLink-"][aria-current="page"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: inset 3px 0 0 var(--accent) !important;
+}
+
+#nc-root [class*="-CollectionTopNewButton-"] {
+  background: var(--gradient) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  border: none !important;
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--accent) 75%, transparent) !important;
+  padding: 0 1.25rem !important;
+}
+#nc-root [class*="-CollectionTopNewButton-"]:hover { filter: brightness(1.08) !important; }
+
+#nc-root [class*="-ControlButton-"],
+#nc-root [class*="-ViewControlsButton-"] {
+  background: var(--surface-inner) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  color: var(--text-soft) !important;
+}
+#nc-root [class*="-ControlButton-"]:hover,
+#nc-root [class*="-ViewControlsButton-"]:hover {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+#nc-root [class*="-ViewControlsSection"] { color: var(--text-soft) !important; }
+
+#nc-root [class*="-ListCard-"],
+#nc-root [class*="-GridCard-"] {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s !important;
+}
+#nc-root [class*="-ListCard-"]::before {
+  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--accent); opacity: 0.45;
+  transition: opacity 0.2s, top 0.2s, bottom 0.2s;
+}
+#nc-root [class*="-ListCard-"]:hover,
+#nc-root [class*="-GridCard-"]:hover {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 0 20px -8px var(--accent) !important;
+}
+#nc-root [class*="-ListCard-"]:hover::before { opacity: 1; top: 4px; bottom: 4px; background: var(--gradient); }
+#nc-root [class*="-ListCardLink"] {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+#nc-root [class*="-ListCardLink"]:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+#nc-root [class*="-ListCardTitle"] { color: inherit !important; font-weight: 600 !important; }
+
+/* ================= 编辑器顶部工具栏 ================= */
+#nc-root [class*="-ToolbarContainer"] {
+  background: var(--sheen), var(--surface-strong) !important;
+  backdrop-filter: blur(26px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(220%) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.45) !important;
+}
+#nc-root [class*="-ToolbarSectionBackLink-"],
+#nc-root [class*="-ToolbarSectionMain-"],
+#nc-root [class*="-ToolbarSectionMeta-"] {
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  background: transparent !important;
+}
+#nc-root [class*="-ToolbarSectionBackLink-"]:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+#nc-root [class*="-BackCollection"],
+#nc-root [class*="-BackArrow"] { color: var(--text) !important; }
+#nc-root [class*="-BackStatus-"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-radius: 999px !important;
+  padding: 0 0.5rem !important;
+}
+#nc-root [class*="-PublishedButton-"],
+#nc-root [class*="-PublishedToolbarButton-"],
+#nc-root [class*="-PublishButton-"] {
+  background: var(--gradient) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px -4px color-mix(in srgb, var(--accent) 75%, transparent) !important;
+}
+#nc-root [class*="-DeleteButton-"] {
+  background: color-mix(in srgb, var(--accent-3) 14%, transparent) !important;
+  color: var(--accent-3) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-3) 40%, transparent) !important;
+  border-radius: 999px !important;
+}
+#nc-root [class*="-DeleteButton-"]:hover {
+  background: var(--accent-3) !important;
+  color: #fff !important;
+}
+#nc-root [class*="-EditorToggle"] {
+  background: var(--surface-strong) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-soft) !important;
+  box-shadow: var(--shadow) !important;
+}
+#nc-root [class*="-EditorToggle"]:hover,
+#nc-root [class*="-EditorToggle"][aria-pressed="true"] {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+#nc-root [class*="-RefreshPreviewButton"] {
+  background: var(--surface-strong) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+}
+
+/* ================= 表单与设置页编辑器 ================= */
+#nc-root [class*="-NoPreviewContainer-"],
+#nc-root [class*="-StyledSplitPane-"] {
+  margin: 18px auto 32px !important;
+  overflow: hidden !important;
+}
+#nc-root [class*="-NoPreviewContainer-"] {
+  max-width: 860px !important;
+}
+#nc-root [class*="-NoPreviewContainer-"] [class*="-ControlPaneContainer"],
+#nc-root [class*="-StyledSplitPane-"] [class*="-ControlPaneContainer"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  padding: 20px 28px 40px !important;
+  max-width: 100% !important;
+}
+#nc-root [class*="-StyledSplitPane-"] [class*="-PreviewPaneContainer"]:not([class*="-ControlPaneContainer"]) {
+  background: transparent !important;
+  border-left: 1px solid var(--border) !important;
+}
+#nc-root [class*="-PreviewPaneFrame"] {
+  background: var(--bg) !important;
+  border-radius: 0 !important;
+}
+
+#nc-root [class*="-ControlContainer"] {
+  margin-top: 20px !important;
+  background: transparent !important;
+}
+#nc-root [class*="-ControlTopbar"] {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#nc-root [class*="-FieldLabel-"] {
+  display: inline-block !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent) !important;
+  border-bottom: none !important;
+  border-radius: 10px 10px 0 0 !important;
+  padding: 4px 13px 3px !important;
+  font-size: 0.78rem !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+}
+#nc-root [class*="-FieldLabel-"]::before,
+#nc-root [class*="-FieldLabel-"]::after {
+  display: none !important;
+  content: none !important;
+}
+#nc-root [class*="-ControlHint"] {
+  color: var(--text-soft) !important;
+  font-size: 0.78rem !important;
+  margin-top: 5px !important;
+}
+
+#nc-root [class*="-TextControl"],
+#nc-root [class*="-DateTimeControl"] input,
+#nc-root [class*="-ControlContainer"] input[type="text"],
+#nc-root [class*="-ControlContainer"] input[type="number"],
+#nc-root [class*="-ControlContainer"] input[type="email"],
+#nc-root [class*="-ControlContainer"] input[type="url"],
+#nc-root [class*="-ControlContainer"] textarea,
+#nc-root [class*="-ControlContainer"] select {
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 0 10px 10px 10px !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+#nc-root [class*="-TextControl"]:focus,
+#nc-root [class*="-ControlContainer"] input:focus,
+#nc-root [class*="-ControlContainer"] textarea:focus,
+#nc-root [class*="-ControlContainer"] select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+  outline: none !important;
+}
+
+/* 嵌套 Object / List / File / Boolean / DateTime 组件容器 */
+#nc-root [class*="-ControlContainer"] > div:not([class*="-ControlTopbar"]):not([class*="-ControlHint"]):not([class*="-ControlErrorsList"]) {
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  border-radius: 0 12px 12px 12px !important;
+}
+#nc-root [class*="-ControlContainer"] > div:has(> [class*="-TopBarContainer"]) {
+  background: var(--surface-inner) !important;
+  padding-bottom: 14px !important;
+}
+#nc-root [class*="-DateTimeControl"] input {
+  border-radius: 8px !important;
+}
+#nc-root [class*="-TopBarContainer"] {
+  background: color-mix(in srgb, var(--surface-strong) 82%, transparent) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+}
+#nc-root [class*="-TopBarContainer"] button,
+#nc-root [class*="-ExpandButton-"] {
+  color: var(--text-soft) !important;
+  background: transparent !important;
+}
+#nc-root [class*="-TopBarContainer"] button:hover,
+#nc-root [class*="-ExpandButton-"]:hover {
+  color: var(--accent) !important;
+}
+#nc-root [class*="-FileWidgetButton-"] { margin: 4px 8px 4px 0 !important; }
+#nc-root [class*="-AddButton-"],
+#nc-root [class*="-FileWidgetButton-"],
+#nc-root [class*="-Buttons"] button {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s !important;
+}
+#nc-root [class*="-AddButton-"]:hover,
+#nc-root [class*="-FileWidgetButton-"]:hover,
+#nc-root [class*="-Buttons"] button:hover {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  box-shadow: 0 0 14px -3px var(--accent) !important;
+}
+
+/* 布尔开关 */
+#nc-root [class*="-ToggleBackground"] {
+  background: color-mix(in srgb, var(--text-soft) 35%, transparent) !important;
+  border: 1px solid var(--border) !important;
+}
+#nc-root [class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"],
+#nc-root [class*="-ToggleContainer"] input:checked + [class*="-ToggleBackground"],
+#nc-root button[role="switch"][aria-checked="true"] [class*="-ToggleBackground"],
+#nc-root [aria-checked="true"] > [class*="-ToggleBackground"] {
+  background: var(--accent) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent) !important;
+}
+#nc-root [class*="-ToggleHandle"] {
+  background: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Markdown 编辑器（Slate） */
+#nc-root [class*="-Editor"] > div:not([class*="-EditorControlBar"]) {
+  background: transparent !important;
+  border-color: var(--border) !important;
+}
+#nc-root [class*="-EditorControlBar"] {
+  background: var(--surface-inner) !important;
+  border: 1.5px solid var(--border) !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 10px 0 0 !important;
+}
+#nc-root [class*="-StyledToolbarButton-"] {
+  color: var(--text-soft) !important;
+  background: transparent !important;
+  border-radius: 6px !important;
+}
+#nc-root [class*="-StyledToolbarButton-"]:hover {
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+#nc-root [class*="-ToolbarToggleLabel"] { color: var(--text-soft) !important; }
+#nc-root [data-slate-editor="true"] {
+  background: var(--input-bg) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--border) !important;
+  border-top: none !important;
+  border-radius: 0 0 10px 10px !important;
+  padding: 16px 18px !important;
+  line-height: 1.75 !important;
+}
+#nc-root [class*="-StyledH1"],
+#nc-root [class*="-StyledH2"],
+#nc-root [class*="-StyledH3"],
+#nc-root [class*="-StyledP"],
+#nc-root [class*="-StyledLi"] { color: var(--text) !important; }
+#nc-root [class*="-StyledBlockQuote"] {
+  border-left-color: var(--accent) !important;
+  color: var(--text-soft) !important;
+}
+#nc-root [class*="-StyledCode"] {
+  background: var(--surface-inner) !important;
+  color: var(--accent) !important;
+}
+
+/* 下拉菜单 / 弹窗 / 媒体库 / 日期选择 / Toast */
+#nc-root [class*="-DropdownList"] li,
+#nc-root [class*="-DropdownList"] button,
+#nc-root [class*="-DropdownList"] a,
+#nc-root [class*="-StyledDropdownList"] li,
+#nc-root [class*="-StyledDropdownList"] button,
+#nc-root [class*="-StyledDropdownList"] a,
+#nc-root [class*="-DropdownItem"] {
+  color: var(--text) !important;
+  background: transparent !important;
+  border-color: var(--border) !important;
+}
+#nc-root [class*="-DropdownList"] button:hover,
+#nc-root [class*="-DropdownList"] a:hover,
+#nc-root [class*="-DropdownItem"]:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.ReactModal__Overlay {
+  background: rgba(2, 5, 14, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.ReactModal__Content {
+  background: var(--sheen), var(--surface-strong) !important;
+}
+.ReactModal__Content input,
+.ReactModal__Content [class*="-LibraryTop"] {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+.ReactModal__Content [class*="-Card-"] {
+  background: var(--surface-inner) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 10px !important;
+}
+.ReactModal__Content h1,
+.ReactModal__Content h2,
+.ReactModal__Content p,
+.ReactModal__Content label { color: var(--text) !important; }
+.rdtPicker {
+  background: var(--surface-strong) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow) !important;
+  backdrop-filter: blur(20px) !important;
+}
+.rdtPicker td.rdtDay:hover, .rdtPicker td.rdtHour:hover, .rdtPicker td.rdtMinute:hover,
+.rdtPicker thead tr:first-of-type th:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.rdtPicker td.rdtActive { background: var(--accent) !important; color: var(--on-accent) !important; }
+.Toastify__toast {
+  background: var(--surface-strong) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+/* Split pane 分隔条 */
+.Resizer.vertical {
+  background: var(--border) !important;
+  width: 6px !important;
+  opacity: 0.5 !important;
+}
+.Resizer.vertical:hover { background: var(--accent) !important; opacity: 1 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-blob, .adm-orbit { animation: none; }
+}

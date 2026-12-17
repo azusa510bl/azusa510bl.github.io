@@ -5,9 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>博客管理后台</title>
+    <title>博客管理后台 · HUD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="/admin/custom.css" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = (saved ? saved === 'dark' : true) ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
+    <div class="adm-bg" aria-hidden="true">
+      <div class="adm-blob b1"></div>
+      <div class="adm-blob b2"></div>
+      <div class="adm-blob b3"></div>
+      <svg class="adm-orbit" viewBox="0 0 1200 1200" fill="none">
+        <circle cx="600" cy="600" r="500" stroke="var(--accent)" stroke-width="1" stroke-dasharray="6 14 28 14" opacity="0.4"></circle>
+        <circle cx="600" cy="600" r="350" stroke="var(--accent-2)" stroke-width="1" stroke-dasharray="2 12 72 18" opacity="0.35"></circle>
+      </svg>
+      <div class="adm-grid-wrap"><div class="adm-grid"></div></div>
+      <div class="adm-dots"></div>
+      <div class="adm-vignette"></div>
+    </div>
+
     <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
+    <script>
+      if (window.CMS && typeof window.CMS.registerPreviewStyle === 'function') {
+        window.CMS.registerPreviewStyle('/admin/preview.css');
+      }
+    </script>
   </body>
 </html>
