@@ -1,0 +1,7 @@
+name = "azusa510bl-cms-oauth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_DOMAINS = "azusa510bl.github.io"
