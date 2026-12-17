@@ -1,18 +1,16 @@
-# Decap CMS 管理后台配置
-# 文档: https://decapcms.org/docs/configuration-options/
+# Sveltia CMS 管理后台配置（兼容 Decap CMS 格式）
+# 文档: https://sveltiacms.app/
 
-# 生产环境：使用 GitHub 登录鉴权，文章会以 commit 形式写入仓库，触发重新部署
+# 生产环境：留空 base_url，在后台点击「使用令牌登录」粘贴 GitHub Personal Access Token 即可；
+# 如需改为一键 OAuth 登录，可部署代理（如 sveltia-cms-auth）后在此补充 base_url。
 backend:
   name: github
   repo: azusa510bl/azusa510bl.github.io
   branch: main
-  # 若部署在 Netlify，可改用 `name: git-gateway`（配合 Netlify Identity）
-  # 若部署在 Vercel/Cloudflare，需要一个 OAuth 代理，见 README
 
-# 本地开发：运行 `npm run cms` 后，无需登录即可在 /admin 直接编辑本地文件
-local_backend: true
+site_url: https://azusa510bl.github.io
 
-locale: zh_Hans
+# Sveltia CMS 会自动跟随浏览器语言；本地打开 localhost:4321/admin/ 时会自动出现「使用本地仓库」按钮
 # 如需 草稿→待审核→发布 工作流，可启用下一行（需 Git 仓库）
 # publish_mode: editorial_workflow
 
@@ -33,7 +31,7 @@ collections:
     fields:
       - { label: 标题, name: title, widget: string }
       - { label: 摘要, name: description, widget: text, required: false }
-      - { label: 发布时间, name: pubDate, widget: datetime, format: 'YYYY-MM-DD' , date_format: 'YYYY-MM-DD', time_format: false }
+      - { label: 发布时间, name: pubDate, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false }
       - { label: 更新时间, name: updatedDate, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false, required: false }
       - { label: 分类, name: category, widget: string, default: 未分类 }
       - { label: 标签, name: tags, widget: list, default: [], hint: 多个标签用英文逗号分隔 }
