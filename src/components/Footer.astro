@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="container footer-inner">
     <span>© {year} {SITE.author} · Powered by Astro</span>
     <span class="footer-links">
-      <a href={url('rss.xml')}>RSS</a>
+      <a href={url('rss.xml')} data-astro-reload>RSS</a>
       {SITE.social.github && <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
       {SITE.social.email && <a href={SITE.social.email}>Email</a>}
     </span>

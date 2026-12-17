@@ -1,9 +1,11 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Background from '../components/Background.astro';
 import Effects from '../components/Effects.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { SITE } from '../site.config';
 import { url } from '../utils/posts';
 
@@ -34,12 +36,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&display=swap" />
-    <!-- 防止主题闪烁：默认深空暗色科幻模式，支持手动切换并记住选择 -->
+    <ClientRouter />
+    <!-- 防止主题闪烁（含视图过渡）：默认深空暗色科幻模式，支持手动切换并记住选择 -->
     <script is:inline>
       (function () {
-        const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : true;
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const getTheme = () => {
+          const saved = localStorage.getItem('theme');
+          return (saved ? saved === 'dark' : true) ? 'dark' : 'light';
+        };
+        document.documentElement.dataset.theme = getTheme();
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:before-swap', (e) => {
+            e.newDocument.documentElement.dataset.theme = getTheme();
+          });
+        }
       })();
     </script>
   </head>
@@ -50,6 +61,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <MusicPlayer />
     <Effects />
   </body>
 </html>

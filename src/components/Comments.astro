@@ -13,8 +13,10 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
 </section>
 
 <script>
-  const box = document.getElementById('giscus-container');
-  if (box) {
+  function initGiscus() {
+    const box = document.getElementById('giscus-container');
+    if (box && !box.dataset.bound) {
+      box.dataset.bound = '1';
     const c = JSON.parse(box.dataset.config || '{}');
     const s = document.createElement('script');
     s.src = 'https://giscus.app/client.js';
@@ -33,6 +35,8 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
       'data-theme': document.documentElement.dataset.theme === 'dark' ? 'transparent_dark' : 'light',
     };
     Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
-    box.appendChild(s);
+      box.appendChild(s);
+    }
   }
+  document.addEventListener('astro:page-load', initGiscus);
 </script>

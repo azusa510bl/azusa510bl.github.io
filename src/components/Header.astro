@@ -33,28 +33,30 @@ const isActive = (href: string) => (href === '/' ? path === '/' || /^\/page\//.t
 </header>
 
 <script>
-  const btn = document.getElementById('theme-toggle');
-  btn?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    localStorage.setItem('theme', next);
-    // 同步 Giscus 评论区主题
-    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage(
-      { giscus: { setConfig: { theme: next === 'dark' ? 'transparent_dark' : 'light' } } },
-      'https://giscus.app',
-    );
-  });
-
-  // 顶栏实时终端时钟
-  const clockEl = document.getElementById('hud-clock');
-  if (clockEl) {
-    const updateClock = () => {
-      const d = new Date();
-      clockEl.textContent = d.toTimeString().slice(0, 8);
-    };
-    updateClock();
-    setInterval(updateClock, 1000);
+  let clockTimer: number | null = null;
+  function initHeader() {
+    const btn = document.getElementById('theme-toggle');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        localStorage.setItem('theme', next);
+        const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+        frame?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: next === 'dark' ? 'transparent_dark' : 'light' } } },
+          'https://giscus.app',
+        );
+      });
+    }
+    if (clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+    const clockEl = document.getElementById('hud-clock');
+    if (clockEl) {
+      const updateClock = () => { clockEl.textContent = new Date().toTimeString().slice(0, 8); };
+      updateClock();
+      clockTimer = window.setInterval(updateClock, 1000);
+    }
   }
+  document.addEventListener('astro:page-load', initHeader);
 </script>

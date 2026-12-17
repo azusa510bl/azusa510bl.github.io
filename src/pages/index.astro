@@ -18,8 +18,9 @@ const list = posts.slice(0, SITE.pageSize);
       <div class="hero-top">
         <span class="hud-status">
           <span class="pulse-dot"></span>
-          {SITE.statusLabel && <>{SITE.statusLabel} <span class="hud-sep">//</span> </>}
-          {SITE.url.replace(/^https?:\/\//, '').toUpperCase()}
+          {SITE.statusLabel && <span>{SITE.statusLabel}</span>}
+          {SITE.statusLabel && <span class="hud-sep">{'//'}</span>}
+          <span>{SITE.url.replace(/^https?:\/\//, '').toUpperCase()}</span>
         </span>
         <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
@@ -37,16 +38,21 @@ const list = posts.slice(0, SITE.pageSize);
 </BaseLayout>
 
 <script>
-  // 打字机效果
-  const el = document.querySelector<HTMLElement>('.typing');
-  const out = el?.querySelector('.typing-text');
-  if (el && out) {
+  let typingTimer: number | null = null;
+  function initTyping() {
+    if (typingTimer !== null) { clearTimeout(typingTimer); typingTimer = null; }
+    const el = document.querySelector<HTMLElement>('.typing');
+    const out = el?.querySelector('.typing-text');
+    if (!el || !out) return;
     const text = el.dataset.text || '';
+    if (!text) { out.textContent = ''; return; }
     let i = 0;
     const tick = () => {
       out.textContent = text.slice(0, ++i);
-      if (i < text.length) setTimeout(tick, 90);
+      if (i < text.length) typingTimer = window.setTimeout(tick, 90);
     };
-    setTimeout(tick, 300);
+    out.textContent = '';
+    typingTimer = window.setTimeout(tick, 220);
   }
+  document.addEventListener('astro:page-load', initTyping);
 </script>

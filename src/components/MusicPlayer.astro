@@ -1,0 +1,634 @@
+---
+// 全局悬浮液态玻璃音乐播放器（支持后台自定义音频/上传 MP3 + 内置免版权深空氛围合成器 + 跨页连续播放）
+import rawMusic from '../data/music.json';
+import { url } from '../utils/posts';
+
+type RawTrack = {
+  title?: string;
+  artist?: string;
+  url?: string;
+  cover?: string;
+};
+type RawMusic = {
+  enabled?: boolean;
+  includeAmbient?: boolean;
+  tracks?: RawTrack[];
+};
+type Track = {
+  title: string;
+  artist: string;
+  src?: string;
+  cover?: string;
+  builtin?: 'orbital' | 'neon';
+  duration?: number;
+};
+
+const cfg = rawMusic as RawMusic;
+const enabled = cfg.enabled !== false;
+
+function resolveMedia(val?: string): string {
+  const s = (val || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (s.startsWith('/') && !s.startsWith('//')) return url(s);
+  return '';
+}
+
+const customTracks: Track[] = Array.isArray(cfg.tracks)
+  ? cfg.tracks
+      .map((t) => ({
+        title: (t.title || '').trim() || '未命名曲目',
+        artist: (t.artist || '').trim() || '未知艺术家',
+        src: resolveMedia(t.url),
+        cover: resolveMedia(t.cover),
+      }))
+      .filter((t) => Boolean(t.src))
+  : [];
+
+const ambientTracks: Track[] = [
+  { title: 'Orbital Drift', artist: '内置环境音 · 深空', builtin: 'orbital', duration: 240 },
+  { title: 'Neon Horizon', artist: '内置环境音 · 赛博', builtin: 'neon', duration: 240 },
+];
+
+const includeAmbient = cfg.includeAmbient !== false;
+const tracks: Track[] = [...customTracks, ...(includeAmbient ? ambientTracks : [])];
+const first = tracks[0];
+---
+
+{enabled && tracks.length > 0 && (
+  <div
+    class="mp-root"
+    id="music-player"
+    transition:persist="music-player"
+    data-tracks={JSON.stringify(tracks)}
+    aria-label="音乐播放器"
+  >
+    <audio preload="none" data-mp="audio"></audio>
+
+    <!-- 折叠态：液态玻璃悬浮胶囊 -->
+    <div class="mp-pill mp-surface" data-mp="pill">
+      <button type="button" class="mp-disc-btn" data-mp="expand" aria-label="展开音乐播放器" title="展开播放器">
+        <span class="mp-disc" data-mp="disc-mini">
+          <img class="mp-cover" data-mp="cover-mini" alt="" hidden />
+          <span class="mp-disc-core" aria-hidden="true"></span>
+        </span>
+      </button>
+      <button type="button" class="mp-pill-info" data-mp="expand" title="展开播放器">
+        <span class="mp-pill-title" data-mp="title-mini">{first.title}</span>
+        <span class="mp-pill-sub">
+          <span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span data-mp="sub-mini">{first.artist}</span>
+        </span>
+      </button>
+      <button type="button" class="mp-icon-btn mp-play-btn" data-mp="toggle-play" aria-label="播放 / 暂停" title="播放 / 暂停">
+        <svg class="ic-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+        <svg class="ic-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+      </button>
+    </div>
+
+    <!-- 展开态：液态玻璃音频控制台 -->
+    <div class="mp-panel mp-surface" data-mp="panel" hidden>
+      <div class="mp-head">
+        <span class="hud-status"><span class="pulse-dot mp-dot"></span>AUDIO <span class="hud-sep">//</span> DECK</span>
+        <button type="button" class="mp-icon-btn mp-close" data-mp="collapse" aria-label="收起播放器" title="收起">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+      </div>
+
+      <div class="mp-now">
+        <span class="mp-disc mp-disc-lg">
+          <img class="mp-cover" data-mp="cover" alt="" hidden />
+          <span class="mp-disc-core" aria-hidden="true"></span>
+        </span>
+        <div class="mp-meta">
+          <div class="mp-title" data-mp="title">{first.title}</div>
+          <div class="mp-artist" data-mp="artist">{first.artist}</div>
+          <div class="mp-wave" aria-hidden="true">
+            {Array.from({ length: 14 }).map(() => <i></i>)}
+          </div>
+        </div>
+      </div>
+
+      <div class="mp-err" data-mp="err" hidden></div>
+
+      <div class="mp-progress-wrap">
+        <input type="range" class="mp-range mp-seek" data-mp="seek" min="0" max="1000" value="0" aria-label="播放进度" />
+        <div class="mp-times">
+          <span data-mp="cur">00:00</span>
+          <span data-mp="dur">00:00</span>
+        </div>
+      </div>
+
+      <div class="mp-controls">
+        <button type="button" class="mp-icon-btn" data-mp="mode" aria-label="切换循环模式" title="列表循环">
+          <svg class="ic-list" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+          <svg class="ic-one" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path><path d="M11 10h1v4"></path></svg>
+          <svg class="ic-shuffle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="m18 2 4 4-4 4"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path><path d="m18 14 4 4-4 4"></path></svg>
+        </button>
+        <button type="button" class="mp-icon-btn" data-mp="prev" aria-label="上一首" title="上一首">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"></path></svg>
+        </button>
+        <button type="button" class="mp-play-main mp-play-btn" data-mp="toggle-play" aria-label="播放 / 暂停" title="播放 / 暂停">
+          <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+          <svg class="ic-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+        </button>
+        <button type="button" class="mp-icon-btn" data-mp="next" aria-label="下一首" title="下一首">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"></path></svg>
+        </button>
+        <button type="button" class="mp-icon-btn mp-list-btn" data-mp="toggle-list" aria-label="播放列表" title="播放列表">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+          <span class="mp-count">{tracks.length}</span>
+        </button>
+      </div>
+
+      <div class="mp-vol-row">
+        <button type="button" class="mp-icon-btn mp-mute" data-mp="mute" aria-label="静音" title="静音">
+          <svg class="ic-vol" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          <svg class="ic-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <input type="range" class="mp-range mp-vol" data-mp="vol" min="0" max="100" value="65" aria-label="音量" />
+        <span class="mp-vol-num" data-mp="vol-num">65%</span>
+      </div>
+
+      <div class="mp-list-wrap" data-mp="list-wrap" hidden>
+        <ul class="mp-list" data-mp="list"></ul>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  type Track = {
+    title: string;
+    artist: string;
+    src?: string;
+    cover?: string;
+    builtin?: 'orbital' | 'neon';
+    duration?: number;
+  };
+  type Mode = 'list' | 'one' | 'shuffle';
+
+  const PRESETS: Record<'orbital' | 'neon', { chords: number[][]; arp: number[]; cutoff: number; stepMs: number }> = {
+    // Cm9 -> AbMaj7 -> EbMaj7 -> Bb6（柔和深空氛围）
+    orbital: {
+      chords: [
+        [130.81, 196.0, 233.08, 293.66],
+        [103.83, 155.56, 207.65, 246.94],
+        [155.56, 196.0, 233.08, 293.66],
+        [116.54, 174.61, 220.0, 261.63],
+      ],
+      arp: [523.25, 587.33, 622.25, 783.99, 932.33, 783.99, 622.25, 466.16],
+      cutoff: 680,
+      stepMs: 5200,
+    },
+    // Am9 -> FMaj7 -> CMaj7 -> G6（温暖微霓虹）
+    neon: {
+      chords: [
+        [110.0, 164.81, 196.0, 246.94],
+        [87.31, 130.81, 164.81, 220.0],
+        [130.81, 196.0, 246.94, 329.63],
+        [98.0, 146.83, 196.0, 246.94],
+      ],
+      arp: [440.0, 523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 392.0],
+      cutoff: 820,
+      stepMs: 4600,
+    },
+  };
+
+  class AmbientEngine {
+    private ctx: AudioContext | null = null;
+    private master: GainNode | null = null;
+    private chordTimer: number | null = null;
+    private arpTimer: number | null = null;
+    private tickTimer: number | null = null;
+    private activeNodes: AudioNode[] = [];
+    private preset: 'orbital' | 'neon' = 'orbital';
+    private chordIdx = 0;
+    private arpIdx = 0;
+    private vol = 0.65;
+    private elapsed = 0;
+    private duration = 240;
+    private running = false;
+    onTime?: (cur: number, dur: number) => void;
+    onEnd?: () => void;
+
+    private ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || (window as any).webkitAudioContext;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0;
+        this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    setVolume(v: number) {
+      this.vol = Math.max(0, Math.min(1, v));
+      if (this.ctx && this.master && this.running) {
+        this.master.gain.setTargetAtTime(this.vol * 0.22, this.ctx.currentTime, 0.08);
+      }
+    }
+
+    seek(sec: number) {
+      this.elapsed = Math.max(0, Math.min(this.duration, sec));
+      this.onTime?.(this.elapsed, this.duration);
+    }
+
+    private playChord() {
+      if (!this.ctx || !this.master || !this.running) return;
+      const p = PRESETS[this.preset];
+      const freqs = p.chords[this.chordIdx++ % p.chords.length];
+      const now = this.ctx.currentTime;
+      const dur = p.stepMs / 1000 + 1.4;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(p.cutoff * 0.65, now);
+      filter.frequency.linearRampToValueAtTime(p.cutoff * 1.25, now + dur * 0.5);
+      filter.frequency.linearRampToValueAtTime(p.cutoff * 0.6, now + dur);
+
+      const env = this.ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(0.32 / freqs.length, now + 1.3);
+      env.gain.linearRampToValueAtTime(0.24 / freqs.length, now + dur - 1.4);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      filter.connect(env);
+      env.connect(this.master);
+
+      for (const f of freqs) {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = f;
+        osc.detune.value = (Math.random() - 0.5) * 8;
+        osc.connect(filter);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+        osc.onended = () => {
+          const idx = this.activeNodes.indexOf(osc);
+          if (idx !== -1) this.activeNodes.splice(idx, 1);
+        };
+        this.activeNodes.push(osc);
+      }
+    }
+
+    private playArp() {
+      if (!this.ctx || !this.master || !this.running) return;
+      const p = PRESETS[this.preset];
+      if (Math.random() < 0.25) { this.arpIdx++; return; }
+      const freq = p.arp[this.arpIdx++ % p.arp.length];
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const env = this.ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(0.08, now + 0.04);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      osc.connect(env);
+      env.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 1.9);
+      this.activeNodes.push(osc);
+    }
+
+    start(preset: 'orbital' | 'neon', duration = 240, reset = false) {
+      this.stopTimers();
+      this.preset = preset;
+      this.duration = duration;
+      if (reset) { this.elapsed = 0; this.chordIdx = 0; this.arpIdx = 0; }
+      this.ensureCtx();
+      this.running = true;
+      if (this.ctx && this.master) {
+        this.master.gain.setTargetAtTime(this.vol * 0.22, this.ctx.currentTime, 0.25);
+      }
+      const p = PRESETS[preset];
+      this.playChord();
+      this.chordTimer = window.setInterval(() => this.playChord(), p.stepMs);
+      this.arpTimer = window.setInterval(() => this.playArp(), p.stepMs / 4);
+      this.tickTimer = window.setInterval(() => {
+        this.elapsed += 0.5;
+        if (this.elapsed >= this.duration) {
+          this.elapsed = this.duration;
+          this.onTime?.(this.elapsed, this.duration);
+          this.onEnd?.();
+        } else {
+          this.onTime?.(this.elapsed, this.duration);
+        }
+      }, 500);
+      this.onTime?.(this.elapsed, this.duration);
+    }
+
+    private stopTimers() {
+      if (this.chordTimer !== null) { clearInterval(this.chordTimer); this.chordTimer = null; }
+      if (this.arpTimer !== null) { clearInterval(this.arpTimer); this.arpTimer = null; }
+      if (this.tickTimer !== null) { clearInterval(this.tickTimer); this.tickTimer = null; }
+    }
+
+    pause() {
+      this.running = false;
+      this.stopTimers();
+      if (this.ctx && this.master) {
+        this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+      }
+    }
+
+    stop() {
+      this.pause();
+      this.elapsed = 0;
+      for (const n of this.activeNodes) {
+        try { (n as OscillatorNode).stop?.(); } catch {}
+      }
+      this.activeNodes = [];
+    }
+  }
+
+  function fmtTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  const root = document.getElementById('music-player');
+  if (root && !root.dataset.init) {
+    root.dataset.init = '1';
+    const tracks: Track[] = JSON.parse(root.dataset.tracks || '[]');
+    if (tracks.length) {
+      const q = <T extends HTMLElement>(k: string) => root.querySelector<T>(`[data-mp="${k}"]`)!;
+      const audio = q<HTMLAudioElement>('audio');
+      const pill = q('pill');
+      const panel = q('panel');
+      const titleMini = q('title-mini');
+      const subMini = q('sub-mini');
+      const titleEl = q('title');
+      const artistEl = q('artist');
+      const coverMini = q<HTMLImageElement>('cover-mini');
+      const coverEl = q<HTMLImageElement>('cover');
+      const seekEl = q<HTMLInputElement>('seek');
+      const curEl = q('cur');
+      const durEl = q('dur');
+      const modeBtn = q<HTMLButtonElement>('mode');
+      const volEl = q<HTMLInputElement>('vol');
+      const volNum = q('vol-num');
+      const errEl = q('err');
+      const listWrap = q('list-wrap');
+      const listEl = q<HTMLUListElement>('list');
+
+      const PREF_KEY = 'blog_music_prefs';
+      let index = 0;
+      let volume = 0.65;
+      let muted = false;
+      let mode: Mode = 'list';
+      let playing = false;
+      let seeking = false;
+      let ambientLoadedFor = -1;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < tracks.length) index = saved.index;
+        if (typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) volume = saved.volume;
+        if (typeof saved.muted === 'boolean') muted = saved.muted;
+        if (saved.mode === 'list' || saved.mode === 'one' || saved.mode === 'shuffle') mode = saved.mode;
+      } catch {}
+
+      const savePrefs = () => {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify({ index, volume, muted, mode })); } catch {}
+      };
+
+      const ambient = new AmbientEngine();
+      const setRangePct = (el: HTMLInputElement, pct: number) => {
+        el.style.setProperty('--pct', `${Math.max(0, Math.min(100, pct))}%`);
+      };
+
+      const applyVolume = () => {
+        const eff = muted ? 0 : volume;
+        audio.volume = eff;
+        ambient.setVolume(eff);
+        volEl.value = String(Math.round(volume * 100));
+        setRangePct(volEl, volume * 100);
+        volNum.textContent = `${Math.round(eff * 100)}%`;
+        root.classList.toggle('is-muted', muted || volume === 0);
+      };
+
+      const MODE_LABELS: Record<Mode, string> = { list: '列表循环', one: '单曲循环', shuffle: '随机播放' };
+      const applyMode = () => {
+        root.dataset.mode = mode;
+        modeBtn.title = MODE_LABELS[mode];
+      };
+
+      const setPlayingUI = (state: boolean) => {
+        playing = state;
+        root.classList.toggle('is-playing', state);
+      };
+
+      const showError = (msg = '') => {
+        errEl.textContent = msg;
+        errEl.hidden = !msg;
+      };
+
+      const updateProgress = (cur: number, dur: number) => {
+        if (seeking) return;
+        curEl.textContent = fmtTime(cur);
+        durEl.textContent = fmtTime(dur);
+        const pct = dur > 0 ? (cur / dur) * 100 : 0;
+        seekEl.value = String(Math.round(pct * 10));
+        setRangePct(seekEl, pct);
+      };
+
+      const renderList = () => {
+        const frag = document.createDocumentFragment();
+        tracks.forEach((t, i) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mp-row';
+          if (i === index) btn.classList.add('active');
+          const num = document.createElement('span');
+          num.className = 'mp-row-idx';
+          num.textContent = String(i + 1).padStart(2, '0');
+          const info = document.createElement('span');
+          info.className = 'mp-row-info';
+          const tt = document.createElement('span');
+          tt.className = 'mp-row-title';
+          tt.textContent = t.title;
+          const ar = document.createElement('span');
+          ar.className = 'mp-row-artist';
+          ar.textContent = t.artist;
+          info.append(tt, ar);
+          btn.append(num, info);
+          btn.addEventListener('click', () => loadTrack(i, true));
+          li.appendChild(btn);
+          frag.appendChild(li);
+        });
+        listEl.replaceChildren(frag);
+      };
+
+      const setCover = (img: HTMLImageElement, src?: string) => {
+        if (src && (src.startsWith('https://') || src.startsWith('http://') || src.startsWith('/'))) {
+          img.src = src;
+          img.hidden = false;
+        } else {
+          img.removeAttribute('src');
+          img.hidden = true;
+        }
+      };
+
+      const loadTrack = async (i: number, autoplay: boolean) => {
+        index = (i + tracks.length) % tracks.length;
+        const t = tracks[index];
+        showError('');
+        titleMini.textContent = t.title;
+        subMini.textContent = t.artist;
+        titleEl.textContent = t.title;
+        artistEl.textContent = t.artist;
+        setCover(coverMini, t.cover);
+        setCover(coverEl, t.cover);
+        renderList();
+        savePrefs();
+
+        audio.pause();
+        ambient.stop();
+        ambientLoadedFor = -1;
+        updateProgress(0, t.duration || 0);
+
+        if (t.builtin) {
+          ambientLoadedFor = index;
+          if (autoplay) {
+            ambient.start(t.builtin, t.duration || 240, true);
+            setPlayingUI(true);
+          } else {
+            setPlayingUI(false);
+          }
+        } else if (t.src) {
+          audio.src = t.src;
+          audio.load();
+          if (autoplay) {
+            try {
+              await audio.play();
+              setPlayingUI(true);
+            } catch {
+              setPlayingUI(false);
+              showError('无法播放该音频，请检查链接或浏览器权限。');
+            }
+          } else {
+            setPlayingUI(false);
+          }
+        }
+      };
+
+      const playCurrent = async () => {
+        const t = tracks[index];
+        showError('');
+        if (t.builtin) {
+          const reset = ambientLoadedFor !== index;
+          ambientLoadedFor = index;
+          ambient.start(t.builtin, t.duration || 240, reset);
+          setPlayingUI(true);
+        } else {
+          if (!audio.src && t.src) audio.src = t.src;
+          try {
+            await audio.play();
+            setPlayingUI(true);
+          } catch {
+            setPlayingUI(false);
+            showError('音频加载失败，请检查链接或格式。');
+          }
+        }
+      };
+
+      const pauseCurrent = () => {
+        audio.pause();
+        ambient.pause();
+        setPlayingUI(false);
+      };
+
+      const nextTrack = (fromEnd = false) => {
+        if (fromEnd && mode === 'one') {
+          loadTrack(index, true);
+          return;
+        }
+        if (mode === 'shuffle' && tracks.length > 1) {
+          let r = index;
+          while (r === index) r = Math.floor(Math.random() * tracks.length);
+          loadTrack(r, true);
+          return;
+        }
+        loadTrack(index + 1, true);
+      };
+
+      ambient.onTime = updateProgress;
+      ambient.onEnd = () => nextTrack(true);
+      audio.addEventListener('timeupdate', () => updateProgress(audio.currentTime, audio.duration || 0));
+      audio.addEventListener('loadedmetadata', () => updateProgress(audio.currentTime, audio.duration || 0));
+      audio.addEventListener('ended', () => nextTrack(true));
+      audio.addEventListener('error', () => {
+        if (!tracks[index]?.builtin && audio.src) {
+          setPlayingUI(false);
+          showError('音频加载失败，请检查链接或格式。');
+        }
+      });
+
+      root.querySelectorAll('[data-mp="expand"]').forEach((el) =>
+        el.addEventListener('click', () => {
+          pill.hidden = true;
+          panel.hidden = false;
+        }),
+      );
+      q('collapse').addEventListener('click', () => {
+        panel.hidden = true;
+        pill.hidden = false;
+      });
+      root.querySelectorAll('[data-mp="toggle-play"]').forEach((el) =>
+        el.addEventListener('click', () => (playing ? pauseCurrent() : playCurrent())),
+      );
+      q('prev').addEventListener('click', () => loadTrack(index - 1, true));
+      q('next').addEventListener('click', () => nextTrack(false));
+      modeBtn.addEventListener('click', () => {
+        mode = mode === 'list' ? 'one' : mode === 'one' ? 'shuffle' : 'list';
+        applyMode();
+        savePrefs();
+      });
+      q('toggle-list').addEventListener('click', () => {
+        listWrap.hidden = !listWrap.hidden;
+      });
+      q('mute').addEventListener('click', () => {
+        muted = !muted;
+        applyVolume();
+        savePrefs();
+      });
+      volEl.addEventListener('input', () => {
+        volume = Number(volEl.value) / 100;
+        muted = volume === 0;
+        applyVolume();
+        savePrefs();
+      });
+      seekEl.addEventListener('pointerdown', () => { seeking = true; });
+      const endSeek = () => { seeking = false; };
+      seekEl.addEventListener('pointerup', endSeek);
+      seekEl.addEventListener('pointercancel', endSeek);
+      seekEl.addEventListener('input', () => {
+        const pct = Number(seekEl.value) / 10;
+        setRangePct(seekEl, pct);
+        const t = tracks[index];
+        const dur = t.builtin ? (t.duration || 240) : (audio.duration || 0);
+        curEl.textContent = fmtTime((pct / 100) * dur);
+      });
+      seekEl.addEventListener('change', () => {
+        const pct = Number(seekEl.value) / 1000;
+        const t = tracks[index];
+        if (t.builtin) {
+          ambient.seek(pct * (t.duration || 240));
+        } else if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = pct * audio.duration;
+        }
+        seeking = false;
+      });
+
+      applyVolume();
+      applyMode();
+      loadTrack(index, false);
+    }
+  }
+</script>

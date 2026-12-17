@@ -73,7 +73,12 @@ const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
     return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   }
 
-  document.querySelectorAll<HTMLElement>('.cal-card').forEach((card) => {
+  const calTimers: number[] = [];
+  function initCalendar() {
+    while (calTimers.length) clearInterval(calTimers.pop());
+    document.querySelectorAll<HTMLElement>('.cal-card').forEach((card) => {
+      if (card.dataset.bound) return;
+      card.dataset.bound = '1';
     type PostDay = { date: string; title: string; href: string };
     const list: PostDay[] = JSON.parse(card.dataset.postDays || '[]');
     const byDate = new Map<string, PostDay[]>();
@@ -102,7 +107,7 @@ const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
     if (timeEl) {
       const tickTime = () => { timeEl.textContent = new Date().toTimeString().slice(0, 8); };
       tickTime();
-      setInterval(tickTime, 1000);
+      calTimers.push(window.setInterval(tickTime, 1000));
     }
 
     const render = () => {
@@ -169,5 +174,7 @@ const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
       render();
     });
     render();
-  });
+    });
+  }
+  document.addEventListener('astro:page-load', initCalendar);
 </script>

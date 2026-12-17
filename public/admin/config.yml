@@ -84,3 +84,22 @@ collections:
         fields:
           - { label: 页面标题, name: title, widget: string, default: 关于 }
           - { label: 正文, name: body, widget: markdown }
+
+      - name: music
+        label: 音乐播放器
+        file: src/data/music.json
+        editor:
+          preview: false
+        fields:
+          - { label: 启用播放器, name: enabled, widget: boolean, default: true }
+          - { label: 保留内置深空环境音, name: includeAmbient, widget: boolean, default: true, hint: 关闭后仅播放下方自定义曲目 }
+          - label: 播放列表
+            name: tracks
+            widget: list
+            required: false
+            summary: '{{fields.title}} — {{fields.artist}}'
+            fields:
+              - { label: 曲名, name: title, widget: string }
+              - { label: 歌手, name: artist, widget: string, required: false }
+              - { label: 音频文件或直链, name: url, widget: file, hint: 可直接上传 MP3/M4A/OGG（建议 <10MB），或点 Choose URL 粘贴直链 }
+              - { label: 封面图, name: cover, widget: image, required: false }

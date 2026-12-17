@@ -92,7 +92,10 @@ const discussionsUrl = repo ? `https://github.com/${repo}/discussions` : '';
     return typeof u === 'string' && u.startsWith(prefix) ? u : '';
   }
 
-  document.querySelectorAll<HTMLElement>('.rc-card').forEach((card) => {
+  function initRecentComments() {
+    document.querySelectorAll<HTMLElement>('.rc-card').forEach((card) => {
+      if (card.dataset.bound) return;
+      card.dataset.bound = '1';
     const repo = card.dataset.repo || '';
     if (!repo) return;
     const category = card.dataset.category || '';
@@ -238,5 +241,7 @@ const discussionsUrl = repo ? `https://github.com/${repo}/discussions` : '';
     };
 
     load();
-  });
+    });
+  }
+  document.addEventListener('astro:page-load', initRecentComments);
 </script>

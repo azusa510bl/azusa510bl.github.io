@@ -11,7 +11,7 @@ const title = frontmatter?.title || '关于';
     <h1 class="page-title">{title}</h1>
     <div class="prose">
       <Content />
-      <p>RSS 订阅：<a href={url('rss.xml')}>rss.xml</a></p>
+      <p>RSS 订阅：<a href={url('rss.xml')} data-astro-reload>rss.xml</a></p>
     </div>
   </article>
 </BaseLayout>
