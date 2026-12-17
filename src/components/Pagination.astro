@@ -1,0 +1,14 @@
+---
+import { url } from '../utils/posts';
+interface Props { current: number; total: number }
+const { current, total } = Astro.props;
+const href = (n: number) => (n === 1 ? url() : url(`page/${n}/`));
+---
+
+{total > 1 && (
+  <nav class="pagination">
+    {current > 1 ? <a href={href(current - 1)} class="btn">← 上一页</a> : <span></span>}
+    <span class="muted">{current} / {total}</span>
+    {current < total ? <a href={href(current + 1)} class="btn">下一页 →</a> : <span></span>}
+  </nav>
+)}

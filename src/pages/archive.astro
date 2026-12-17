@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, formatDate, url } from '../utils/posts';
+
+const posts = await getPosts();
+const byYear = new Map<number, typeof posts>();
+posts.forEach((p) => {
+  const y = p.data.pubDate.getFullYear();
+  byYear.set(y, [...(byYear.get(y) || []), p]);
+});
+---
+
+<BaseLayout title="归档">
+  <h1 class="page-title">归档</h1>
+  <p class="muted">共 {posts.length} 篇文章</p>
+  {[...byYear.entries()].map(([year, list]) => (
+    <section class="archive-year glass reveal">
+      <h2>{year} <small class="muted">({list.length})</small></h2>
+      <ul class="archive-list">
+        {list.map((p) => (
+          <li>
+            <time>{formatDate(p.data.pubDate).slice(5)}</time>
+            <a href={url(`posts/${p.id}/`)}>{p.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

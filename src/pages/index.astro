@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Pagination from '../components/Pagination.astro';
+import { getPosts, countBy, url } from '../utils/posts';
+import { SITE } from '../site.config';
+
+const posts = await getPosts();
+const total = Math.max(1, Math.ceil(posts.length / SITE.pageSize));
+const list = posts.slice(0, SITE.pageSize);
+const stats = [
+  { n: posts.length, label: '文章', href: url('archive/') },
+  { n: countBy(posts, (p) => [p.data.category]).length, label: '分类', href: url('categories/') },
+  { n: countBy(posts, (p) => p.data.tags).length, label: '标签', href: url('tags/') },
+];
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="avatar">{SITE.author.slice(0, 1)}</div>
+    <h1 class="gradient-text">{SITE.title}</h1>
+    <p class="typing" data-text={SITE.description}><span class="typing-text"></span><span class="caret">|</span></p>
+    <div class="stats">
+      {stats.map((s) => (
+        <a href={s.href} class="stat glow">
+          <strong>{s.n}</strong>
+          <span>{s.label}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <h2 class="section-title">最新文章</h2>
+  <section class="post-list">
+    {list.map((p) => <PostCard post={p} />)}
+    {list.length === 0 && <p class="muted">还没有文章，去写第一篇吧～</p>}
+  </section>
+  <Pagination current={1} total={total} />
+</BaseLayout>
+
+<script>
+  // 打字机效果
+  const el = document.querySelector<HTMLElement>('.typing');
+  const out = el?.querySelector('.typing-text');
+  if (el && out) {
+    const text = el.dataset.text || '';
+    let i = 0;
+    const tick = () => {
+      out.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(tick, 90);
+    };
+    setTimeout(tick, 300);
+  }
+</script>

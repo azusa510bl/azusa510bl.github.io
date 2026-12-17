@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, url, type Post } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const cats = [...new Set(posts.map((p) => p.data.category))];
+  return cats.map((category) => ({
+    params: { category },
+    props: { list: posts.filter((p) => p.data.category === category) },
+  }));
+}
+
+const { category } = Astro.params;
+const { list } = Astro.props as { list: Post[] };
+---
+
+<BaseLayout title={`分类：${category}`}>
+  <h1 class="page-title">{category}</h1>
+  <p class="muted">共 {list.length} 篇 · <a href={url('categories/')}>全部分类</a></p>
+  <section class="post-list">
+    {list.map((p) => <PostCard post={p} />)}
+  </section>
+</BaseLayout>

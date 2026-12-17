@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils/posts';
+const bundle = url('pagefind/');
+---
+
+<BaseLayout title="搜索">
+  <h1 class="page-title">搜索</h1>
+  <link href={`${bundle}pagefind-ui.css`} rel="stylesheet" />
+  <div id="search" class="glass"></div>
+  <p id="search-hint" class="muted" hidden>
+    搜索索引在 <code>npm run build</code> 时生成；开发模式下请先构建，再用 <code>npm run preview</code> 体验搜索。
+  </p>
+</BaseLayout>
+
+<script is:inline define:vars={{ bundle }}>
+  window.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('script');
+    s.src = bundle + 'pagefind-ui.js';
+    s.onload = () => {
+      const ui = new PagefindUI({
+        element: '#search',
+        bundlePath: bundle,
+        showSubResults: true,
+        showImages: false,
+        translations: { placeholder: '输入关键词搜索文章…', zero_results: '没有找到与 [SEARCH_TERM] 相关的结果' },
+      });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+      document.querySelector('#search input')?.focus();
+    };
+    s.onerror = () => (document.getElementById('search-hint').hidden = false);
+    document.body.appendChild(s);
+  });
+</script>

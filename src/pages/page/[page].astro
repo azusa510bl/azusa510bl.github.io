@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getPosts } from '../../utils/posts';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const total = Math.ceil(posts.length / SITE.pageSize);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+
+const current = Number(Astro.params.page);
+const posts = await getPosts();
+const total = Math.ceil(posts.length / SITE.pageSize);
+const list = posts.slice((current - 1) * SITE.pageSize, current * SITE.pageSize);
+---
+
+<BaseLayout title={`第 ${current} 页`}>
+  <section class="post-list">
+    {list.map((p) => <PostCard post={p} />)}
+  </section>
+  <Pagination current={current} total={total} />
+</BaseLayout>

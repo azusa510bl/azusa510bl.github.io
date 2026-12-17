@@ -1,0 +1,42 @@
+# Decap CMS 管理后台配置
+# 文档: https://decapcms.org/docs/configuration-options/
+
+# 生产环境：使用 GitHub 登录鉴权，文章会以 commit 形式写入仓库，触发重新部署
+backend:
+  name: github
+  repo: azusa510-gt/my-blog
+  branch: main
+  # 若部署在 Netlify，可改用 `name: git-gateway`（配合 Netlify Identity）
+  # 若部署在 Vercel/Cloudflare，需要一个 OAuth 代理，见 README
+
+# 本地开发：运行 `npm run cms` 后，无需登录即可在 /admin 直接编辑本地文件
+local_backend: true
+
+locale: zh_Hans
+# 如需 草稿→待审核→发布 工作流，可启用下一行（需 Git 仓库）
+# publish_mode: editorial_workflow
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: src/content/posts
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} — {{pubDate | date("YYYY-MM-DD")}}'
+    sortable_fields: [pubDate, title, category]
+    view_filters:
+      - { label: 草稿, field: draft, pattern: true }
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - { label: 摘要, name: description, widget: text, required: false }
+      - { label: 发布时间, name: pubDate, widget: datetime, format: 'YYYY-MM-DD' , date_format: 'YYYY-MM-DD', time_format: false }
+      - { label: 更新时间, name: updatedDate, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: 分类, name: category, widget: string, default: 未分类 }
+      - { label: 标签, name: tags, widget: list, default: [], hint: 多个标签用英文逗号分隔 }
+      - { label: 封面图, name: cover, widget: image, required: false }
+      - { label: 草稿, name: draft, widget: boolean, default: false }
+      - { label: 正文, name: body, widget: markdown }

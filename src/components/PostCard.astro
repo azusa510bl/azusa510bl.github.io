@@ -1,0 +1,29 @@
+---
+import { formatDate, readingTime, url, type Post } from '../utils/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, description, pubDate, category, tags, draft, cover } = post.data;
+---
+
+<article class="post-card glow reveal">
+  {cover && <a href={url(`posts/${post.id}/`)} class="post-card-cover"><img src={cover.startsWith('/') ? url(cover) : cover} alt={title} loading="lazy" /></a>}
+  <div class="post-card-body">
+    <a href={url(`posts/${post.id}/`)} class="post-card-title">
+      {draft && <span class="badge">草稿</span>}
+      {title}
+    </a>
+    {description && <p class="post-card-desc">{description}</p>}
+    <div class="meta">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span>·</span>
+      <a href={url(`categories/${category}/`)}>{category}</a>
+      <span>·</span>
+      <span>{readingTime(post.body)} 分钟阅读</span>
+      {tags.length > 0 && (
+        <span class="tag-list">
+          {tags.map((t) => <a href={url(`tags/${t}/`)} class="tag">#{t}</a>)}
+        </span>
+      )}
+    </div>
+  </div>
+</article>

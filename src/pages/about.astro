@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { url } from '../utils/posts';
+---
+
+<BaseLayout title="关于">
+  <article class="post glass">
+    <h1 class="page-title">关于</h1>
+    <div class="prose">
+      <p>你好，我是 <strong>{SITE.author}</strong> 👋</p>
+      <p>这里是我的个人博客，主要记录技术学习、项目实践和生活随想。</p>
+      <h2>联系方式</h2>
+      <ul>
+        <li>GitHub：<a href={SITE.social.github}>{SITE.social.github}</a></li>
+        <li>Email：<a href={SITE.social.email}>{SITE.social.email.replace('mailto:', '')}</a></li>
+        <li>RSS：<a href={url('rss.xml')}>rss.xml</a></li>
+      </ul>
+      <p class="muted">（编辑 <code>src/pages/about.astro</code> 修改本页内容）</p>
+    </div>
+  </article>
+</BaseLayout>

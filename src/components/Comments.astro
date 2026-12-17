@@ -1,0 +1,38 @@
+---
+import { GISCUS } from '../site.config';
+const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+<section class="comments">
+  <h2>评论</h2>
+  {enabled ? (
+    <div id="giscus-container" data-config={JSON.stringify(GISCUS)}></div>
+  ) : (
+    <p class="muted">评论区未启用：请在 <code>src/site.config.ts</code> 中填写 Giscus 配置（见 README）。</p>
+  )}
+</section>
+
+<script>
+  const box = document.getElementById('giscus-container');
+  if (box) {
+    const c = JSON.parse(box.dataset.config || '{}');
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    const attrs: Record<string, string> = {
+      'data-repo': c.repo,
+      'data-repo-id': c.repoId,
+      'data-category': c.category,
+      'data-category-id': c.categoryId,
+      'data-mapping': c.mapping,
+      'data-reactions-enabled': '1',
+      'data-input-position': 'top',
+      'data-lang': c.lang,
+      'data-loading': 'lazy',
+      'data-theme': document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+    };
+    Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
+    box.appendChild(s);
+  }
+</script>
