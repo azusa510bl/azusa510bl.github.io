@@ -1,0 +1,42 @@
+---
+// 首页三栏布局壳：左个人介绍 / 中文章区（slot） / 右上今日日历 + 右下最新评论
+import ProfileCard from './ProfileCard.astro';
+import CalendarWidget, { type PostDay } from './CalendarWidget.astro';
+import RecentComments from './RecentComments.astro';
+import { countBy, url, type Post } from '../utils/posts';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const categoryCount = countBy(posts, (p) => [p.data.category]).length;
+const tagCount = countBy(posts, (p) => p.data.tags).length;
+
+const postDays: PostDay[] = posts.map((p) => ({
+  date: p.data.pubDate.toISOString().slice(0, 10),
+  title: p.data.title,
+  href: url(`posts/${p.id}/`),
+}));
+
+const postMap: Record<string, { title: string; href: string }> = {};
+for (const p of posts) {
+  const href = url(`posts/${p.id}/`);
+  const key = href.replace(/^\/+|\/+$/g, '');
+  postMap[key] = { title: p.data.title, href };
+}
+---
+
+<div class="home-grid">
+  <aside class="sidebar sidebar-left">
+    <ProfileCard postCount={posts.length} categoryCount={categoryCount} tagCount={tagCount} />
+  </aside>
+
+  <div class="home-main">
+    <slot />
+  </div>
+
+  <aside class="sidebar sidebar-right">
+    <CalendarWidget postDays={postDays} />
+    <RecentComments postMap={postMap} />
+  </aside>
+</div>

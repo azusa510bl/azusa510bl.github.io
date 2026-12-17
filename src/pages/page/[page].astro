@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeGrid from '../../components/HomeGrid.astro';
 import PostCard from '../../components/PostCard.astro';
 import Pagination from '../../components/Pagination.astro';
 import { getPosts } from '../../utils/posts';
@@ -17,9 +18,12 @@ const total = Math.ceil(posts.length / SITE.pageSize);
 const list = posts.slice((current - 1) * SITE.pageSize, current * SITE.pageSize);
 ---
 
-<BaseLayout title={`第 ${current} 页`}>
-  <section class="post-list">
-    {list.map((p) => <PostCard post={p} />)}
-  </section>
-  <Pagination current={current} total={total} />
+<BaseLayout title={`第 ${current} 页`} wide>
+  <HomeGrid posts={posts}>
+    <h1 class="section-title">最新文章 · 第 {current} 页</h1>
+    <section class="post-list">
+      {list.map((p) => <PostCard post={p} />)}
+    </section>
+    <Pagination current={current} total={total} />
+  </HomeGrid>
 </BaseLayout>

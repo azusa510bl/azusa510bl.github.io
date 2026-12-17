@@ -1,0 +1,241 @@
+---
+// 右侧下方：最新评论组件（从 Giscus 对应的 GitHub Discussions 公开 API 拉取，5 分钟会话缓存）
+import { GISCUS } from '../site.config';
+
+interface Props {
+  postMap: Record<string, { title: string; href: string }>;
+  limit?: number;
+}
+const { postMap, limit = 5 } = Astro.props;
+const repo = GISCUS.repo.trim();
+const category = GISCUS.category.trim();
+const enabled = Boolean(repo && GISCUS.repoId && GISCUS.categoryId);
+const discussionsUrl = repo ? `https://github.com/${repo}/discussions` : '';
+---
+
+<section
+  class="widget glass rc-card"
+  aria-label="最新评论"
+  data-repo={enabled ? repo : ''}
+  data-category={category}
+  data-limit={String(limit)}
+  data-post-map={JSON.stringify(postMap)}
+>
+  <div class="widget-head">
+    <h2 class="widget-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>最新评论</span>
+    </h2>
+    {enabled && (
+      <a href={discussionsUrl} target="_blank" rel="noopener noreferrer" class="rc-all">全部 →</a>
+    )}
+  </div>
+
+  {enabled ? (
+    <div class="rc-body" data-rc="body">
+      <p class="rc-empty">正在加载最新评论…</p>
+    </div>
+  ) : (
+    <div class="rc-body">
+      <p class="rc-empty">
+        暂未启用评论。在 <code>src/site.config.ts</code> 填写 Giscus 配置后，这里会自动同步文章下的最新留言。
+      </p>
+      <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer" class="rc-guide">前往配置 Giscus →</a>
+    </div>
+  )}
+</section>
+
+<script>
+  type CommentItem = {
+    author: string;
+    avatar: string;
+    body: string;
+    createdAt: string;
+    url: string;
+    postTitle: string;
+    postHref: string;
+  };
+
+  function stripMarkdown(md: string): string {
+    return md
+      .replace(/```[\s\S]*?```/g, '[代码]')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '[图片]')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/^>+\s?/gm, '')
+      .replace(/[#*_~`]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function timeAgo(iso: string): string {
+    const diff = Date.now() - Date.parse(iso);
+    if (!Number.isFinite(diff) || diff < 0) return '';
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return '刚刚';
+    if (m < 60) return `${m} 分钟前`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} 小时前`;
+    const d = Math.floor(h / 24);
+    if (d < 30) return `${d} 天前`;
+    return iso.slice(0, 10);
+  }
+
+  function normalizePath(p: string): string {
+    const raw = p.trim();
+    let decoded = raw;
+    try { decoded = decodeURIComponent(raw); } catch {}
+    return decoded.replace(/^\/+|\/+$/g, '');
+  }
+
+  function safeUrl(u: string, prefix: string): string {
+    return typeof u === 'string' && u.startsWith(prefix) ? u : '';
+  }
+
+  document.querySelectorAll<HTMLElement>('.rc-card').forEach((card) => {
+    const repo = card.dataset.repo || '';
+    if (!repo) return;
+    const category = card.dataset.category || '';
+    const limit = Math.max(1, Number(card.dataset.limit || '5'));
+    const postMap: Record<string, { title: string; href: string }> = JSON.parse(card.dataset.postMap || '{}');
+    const bodyEl = card.querySelector<HTMLElement>('[data-rc="body"]')!;
+    const cacheKey = `recent_comments:${repo}:${category}`;
+    const TTL = 5 * 60 * 1000;
+
+    const renderList = (items: CommentItem[]) => {
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'rc-empty';
+        p.textContent = '还没有评论，去文章下留第一条吧～';
+        bodyEl.replaceChildren(p);
+        return;
+      }
+      const ul = document.createElement('ul');
+      ul.className = 'rc-list';
+      for (const item of items.slice(0, limit)) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'rc-item';
+        const isLocal = Boolean(item.postHref);
+        a.href = isLocal ? item.postHref : (safeUrl(item.url, 'https://github.com/') || '#');
+        if (!isLocal) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+
+        const top = document.createElement('div');
+        top.className = 'rc-item-top';
+        const avatarSrc = safeUrl(item.avatar, 'https://');
+        if (avatarSrc) {
+          const img = document.createElement('img');
+          img.className = 'rc-avatar';
+          img.src = avatarSrc;
+          img.alt = item.author;
+          img.width = 22;
+          img.height = 22;
+          img.loading = 'lazy';
+          top.appendChild(img);
+        }
+        const author = document.createElement('span');
+        author.className = 'rc-author';
+        author.textContent = item.author;
+        top.appendChild(author);
+
+        const time = document.createElement('time');
+        time.className = 'rc-time';
+        time.textContent = timeAgo(item.createdAt);
+        top.appendChild(time);
+
+        const text = document.createElement('p');
+        text.className = 'rc-text';
+        text.textContent = item.body || '（空内容）';
+
+        const from = document.createElement('div');
+        from.className = 'rc-from';
+        from.textContent = `评于《${item.postTitle}》`;
+
+        a.append(top, text, from);
+        li.appendChild(a);
+        ul.appendChild(li);
+      }
+      bodyEl.replaceChildren(ul);
+    };
+
+    const renderError = () => {
+      const wrap = document.createElement('div');
+      wrap.className = 'rc-error';
+      const p = document.createElement('p');
+      p.className = 'rc-empty';
+      p.textContent = '暂时无法拉取最新评论。';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rc-retry';
+      btn.textContent = '重试';
+      btn.addEventListener('click', () => load(true));
+      wrap.append(p, btn);
+      bodyEl.replaceChildren(wrap);
+    };
+
+    const load = async (bypassCache = false) => {
+      if (!bypassCache) {
+        try {
+          const raw = sessionStorage.getItem(cacheKey);
+          if (raw) {
+            const cached = JSON.parse(raw);
+            if (Date.now() - cached.ts < TTL && Array.isArray(cached.items)) {
+              renderList(cached.items);
+              return;
+            }
+          }
+        } catch {}
+      }
+      try {
+        const headers = { Accept: 'application/vnd.github+json' };
+        const res = await fetch(
+          `https://api.github.com/repos/${repo}/discussions?per_page=10&sort=updated&direction=desc`,
+          { headers },
+        );
+        if (!res.ok) throw new Error(String(res.status));
+        const discussions = await res.json();
+        const active = (Array.isArray(discussions) ? discussions : [])
+          .filter((d: any) => d.comments > 0 && (!category || d.category?.name === category))
+          .slice(0, 5);
+
+        const groups = await Promise.all(
+          active.map(async (d: any) => {
+            const perPage = 30;
+            const lastPage = Math.max(1, Math.ceil((d.comments || 1) / perPage));
+            const cr = await fetch(
+              `https://api.github.com/repos/${repo}/discussions/${d.number}/comments?per_page=${perPage}&page=${lastPage}`,
+              { headers },
+            );
+            if (!cr.ok) return [] as CommentItem[];
+            const cs = await cr.json();
+            const matched = postMap[normalizePath(d.title || '')];
+            return (Array.isArray(cs) ? cs : []).map((c: any) => ({
+              author: c.user?.login || '匿名',
+              avatar: c.user?.avatar_url ? `${c.user.avatar_url}${c.user.avatar_url.includes('?') ? '&' : '?'}s=48` : '',
+              body: stripMarkdown(c.body || ''),
+              createdAt: c.created_at || '',
+              url: c.html_url || d.html_url || '',
+              postTitle: matched?.title || d.title || '讨论',
+              postHref: matched ? `${matched.href}#giscus-container` : '',
+            }));
+          }),
+        );
+
+        const items = groups
+          .flat()
+          .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+          .slice(0, limit);
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items }));
+        } catch {}
+        renderList(items);
+      } catch {
+        renderError();
+      }
+    };
+
+    load();
+  });
+</script>

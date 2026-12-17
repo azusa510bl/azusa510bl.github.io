@@ -1,0 +1,166 @@
+---
+// 右侧上方：今日日历组件（客户端实时按访客本地“今天”渲染，支持翻月与文章日期圆点）
+export interface PostDay {
+  date: string; // YYYY-MM-DD
+  title: string;
+  href: string;
+}
+interface Props {
+  postDays: PostDay[];
+}
+const { postDays } = Astro.props;
+const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+---
+
+<section class="widget glass cal-card" aria-label="今日日历" data-post-days={JSON.stringify(postDays)}>
+  <div class="widget-head">
+    <h2 class="widget-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      <span>今日日历</span>
+    </h2>
+    <button type="button" class="cal-today-pill" data-cal="today" title="回到今天">今天</button>
+  </div>
+
+  <div class="cal-banner">
+    <div class="cal-big-day" data-cal="big-day">--</div>
+    <div class="cal-banner-info">
+      <div class="cal-today-date" data-cal="today-date">----年--月--日</div>
+      <div class="cal-sub" data-cal="sub">加载中…</div>
+    </div>
+  </div>
+
+  <div class="cal-month-bar">
+    <button type="button" class="cal-btn" data-cal="prev" aria-label="上个月" title="上个月">‹</button>
+    <span class="cal-ym" data-cal="ym">----年--月</span>
+    <button type="button" class="cal-btn" data-cal="next" aria-label="下个月" title="下个月">›</button>
+  </div>
+
+  <div class="cal-weekdays" aria-hidden="true">
+    {weekdays.map((w, i) => <span class:list={{ weekend: i >= 5 }}>{w}</span>)}
+  </div>
+  <div class="cal-grid" data-cal="grid"></div>
+</section>
+
+<script>
+  const CN_DAYS = [
+    '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十',
+  ];
+  const CN_WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+  function formatLunar(date: Date): string {
+    try {
+      const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+        month: 'long',
+        day: 'numeric',
+      }).formatToParts(date);
+      let month = parts.find((p) => p.type === 'month')?.value || '';
+      const dayRaw = parts.find((p) => p.type === 'day')?.value || '';
+      month = month.replace(/^闰?一月$/, (m) => (m.startsWith('闰') ? '闰正月' : '正月'))
+        .replace('十一月', '冬月')
+        .replace('十二月', '腊月');
+      const dayNum = Number(dayRaw);
+      const day = dayNum >= 1 && dayNum <= 30 ? CN_DAYS[dayNum] : dayRaw;
+      return month && day ? `农历${month}${day}` : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function toKey(y: number, m: number, d: number): string {
+    return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  document.querySelectorAll<HTMLElement>('.cal-card').forEach((card) => {
+    type PostDay = { date: string; title: string; href: string };
+    const list: PostDay[] = JSON.parse(card.dataset.postDays || '[]');
+    const byDate = new Map<string, PostDay[]>();
+    for (const item of list) {
+      const arr = byDate.get(item.date) || [];
+      arr.push(item);
+      byDate.set(item.date, arr);
+    }
+
+    const now = new Date();
+    const todayKey = toKey(now.getFullYear(), now.getMonth(), now.getDate());
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+
+    const bigDay = card.querySelector<HTMLElement>('[data-cal="big-day"]')!;
+    const todayDateEl = card.querySelector<HTMLElement>('[data-cal="today-date"]')!;
+    const ymEl = card.querySelector<HTMLElement>('[data-cal="ym"]')!;
+    const subEl = card.querySelector<HTMLElement>('[data-cal="sub"]')!;
+    const grid = card.querySelector<HTMLElement>('[data-cal="grid"]')!;
+
+    bigDay.textContent = String(now.getDate()).padStart(2, '0');
+    todayDateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+    const lunar = formatLunar(now);
+    subEl.textContent = lunar ? `${CN_WEEK[now.getDay()]} · ${lunar}` : CN_WEEK[now.getDay()];
+
+    const render = () => {
+      ymEl.textContent = `${viewYear}年${String(viewMonth + 1).padStart(2, '0')}月`;
+
+      const first = new Date(viewYear, viewMonth, 1);
+      const startOffset = (first.getDay() + 6) % 7; // 周一为 0
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+      const totalCells = startOffset + daysInMonth <= 35 ? 35 : 42;
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCells; i++) {
+        const dayNum = i - startOffset + 1;
+        const outside = dayNum < 1 || dayNum > daysInMonth;
+        let y = viewYear;
+        let m = viewMonth;
+        let d = dayNum;
+        if (dayNum < 1) {
+          m -= 1;
+          if (m < 0) { m = 11; y -= 1; }
+          d = prevDays + dayNum;
+        } else if (dayNum > daysInMonth) {
+          m += 1;
+          if (m > 11) { m = 0; y += 1; }
+          d = dayNum - daysInMonth;
+        }
+        const key = toKey(y, m, d);
+        const posts = byDate.get(key);
+        const isToday = key === todayKey;
+        const isWeekend = i % 7 >= 5;
+
+        const el = posts && !outside ? document.createElement('a') : document.createElement('span');
+        el.className = 'cal-day';
+        if (outside) el.classList.add('outside');
+        if (isToday) el.classList.add('today');
+        if (isWeekend && !outside) el.classList.add('weekend');
+        if (posts && !outside) {
+          el.classList.add('has-post');
+          (el as HTMLAnchorElement).href = posts[0].href;
+          el.title = posts.map((p) => p.title).join(' / ');
+        } else if (isToday) {
+          el.title = '今天';
+        }
+        el.textContent = String(d);
+        frag.appendChild(el);
+      }
+      grid.replaceChildren(frag);
+    };
+
+    card.querySelector('[data-cal="prev"]')?.addEventListener('click', () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      render();
+    });
+    card.querySelector('[data-cal="next"]')?.addEventListener('click', () => {
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      render();
+    });
+    card.querySelector('[data-cal="today"]')?.addEventListener('click', () => {
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      render();
+    });
+    render();
+  });
+</script>
